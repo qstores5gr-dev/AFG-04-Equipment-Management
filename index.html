@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A.F.G 04 - Equipment Management</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,"Noto Sans Sinhala",sans-serif;
+  background:#080e1b;
+  color:#f1f5f9;
+}
+header{
+  background:#101b30;
+  padding:22px;
+  border-bottom:1px solid #263752;
+}
+.header-title{font-size:23px;font-weight:bold;color:#f5c45e}
+.header-sub{font-size:14px;color:#a9b8cc;margin-top:7px}
+main{max-width:1100px;margin:auto;padding:24px}
+.welcome{font-size:22px;font-weight:bold;margin-bottom:8px}
+.description{color:#a9b8cc;margin-bottom:24px}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+  margin-bottom:28px;
+}
+.stat{
+  background:#111d32;
+  border:1px solid #263752;
+  border-radius:14px;
+  padding:20px;
+}
+.stat-icon{font-size:25px}
+.stat-number{font-size:27px;font-weight:bold;color:#f5c45e;margin-top:12px}
+.stat-label{color:#a9b8cc;font-size:14px;margin-top:5px}
+.section-title{font-size:19px;font-weight:bold;margin:28px 0 16px}
+.menu{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+}
+.menu-card{
+  background:#111d32;
+  border:1px solid #263752;
+  border-radius:14px;
+  padding:20px 14px;
+  min-height:125px;
+  cursor:pointer;
+  transition:.2s;
+}
+.menu-card:hover{border-color:#e5b84f;background:#172640}
+.menu-icon{font-size:29px;margin-bottom:12px}
+.menu-name{font-size:16px;font-weight:bold}
+.menu-desc{font-size:12px;color:#9eafc5;margin-top:7px}
+.page{
+  display:none;
+  background:#111d32;
+  border:1px solid #263752;
+  border-radius:14px;
+  padding:22px;
+  min-height:240px;
+}
+.page.active{display:block}
+.back{
+  background:#263752;
+  border:0;
+  color:white;
+  padding:10px 16px;
+  border-radius:8px;
+  cursor:pointer;
+  margin-bottom:20px;
+}
+.page h2{color:#f5c45e;font-size:20px}
+.page p{color:#a9b8cc;line-height:1.8}
+footer{text-align:center;color:#74849c;font-size:12px;padding:25px}
+@media(min-width:700px){
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .menu{grid-template-columns:repeat(3,1fr)}
+  main{padding:32px}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="header-title">A.F.G 04</div>
+  <div class="header-sub">5 (ස්වේච්ඡා) ගජබා රෙජිමේන්තුව – භකාස ශාඛාව</div>
+</header>
+
+<main>
+  <div id="dashboard">
+    <div class="welcome">ආයුබෝවන්!</div>
+    <div class="description">උපකරණ කළමනාකරණ පද්ධතියට සාදරයෙන් පිළිගනිමු.</div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-icon">📦</div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">මුළු භාණ්ඩ</div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">🏬</div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">දැනට Stock</div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">👤</div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">භාණ්ඩ ලබාගත් සෙබළු</div>
+      </div>
+      <div class="stat">
+        <div class="stat-icon">⏰</div>
+        <div class="stat-number">0</div>
+        <div class="stat-label">කල් ඉකුත් වූ නිකුත් කිරීම්</div>
+      </div>
+    </div>
+
+    <div class="section-title">ප්‍රධාන මෙනුව</div>
+    <div class="menu">
+      <div class="menu-card" onclick="openPage('issue')">
+        <div class="menu-icon">📤</div>
+        <div class="menu-name">භාණ්ඩ නිකුත් කිරීම</div>
+        <div class="menu-desc">සෙබළුන් වෙත භාණ්ඩ නිකුත් කිරීම</div>
+      </div>
+
+      <div class="menu-card" onclick="openPage('return')">
+        <div class="menu-icon">📥</div>
+        <div class="menu-name">නැවත භාරගැනීම</div>
+        <div class="menu-desc">නිකුත් කළ භාණ්ඩ ආපසු භාරගැනීම</div>
+      </div>
+
+      <div class="menu-card" onclick="openPage('stock')">
+        <div class="menu-icon">📦</div>
+        <div class="menu-name">භාණ්ඩ තොගය</div>
+        <div class="menu-desc">භාණ්ඩ තොග පරීක්ෂා කිරීම හා එකතු කිරීම</div>
+      </div>
+
+      <div class="menu-card" onclick="openPage('soldiers')">
+        <div class="menu-icon">👥</div>
+        <div class="menu-name">සෙබළ තොරතුරු</div>
+        <div class="menu-desc">සෙබළුන්ගේ තොරතුරු කළමනාකරණය</div>
+      </div>
+
+      <div class="menu-card" onclick="openPage('history')">
+        <div class="menu-icon">📋</div>
+        <div class="menu-name">නිකුත් කිරීමේ ඉතිහාසය</div>
+        <div class="menu-desc">පෙර සිදුකළ නිකුත් කිරීම් පරීක්ෂා කිරීම</div>
+      </div>
+
+      <div class="menu-card" onclick="openPage('overdue')">
+        <div class="menu-icon">⚠️</div>
+        <div class="menu-name">කල් ඉකුත් වූ භාණ්ඩ</div>
+        <div class="menu-desc">නියමිත කාලය ඉක්මවූ භාණ්ඩ</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="subpage" class="page">
+    <button class="back" onclick="goHome()">← ප්‍රධාන පිටුවට</button>
+    <h2 id="pageTitle"></h2>
+    <p id="pageDescription"></p>
+  </div>
+</main>
+
+<footer>A.F.G 04 Equipment Management</footer>
+
+<script>
+const pages={
+  issue:["භාණ්ඩ නිකුත් කිරීම","සෙබළෙකු තෝරා භාණ්ඩ නිකුත් කිරීමේ පහසුකම මෙහි සකස් කෙරේ."],
+  return:["නැවත භාරගැනීම","නිකුත් කළ භාණ්ඩ නැවත භාරගැනීමේ පහසුකම මෙහි සකස් කෙරේ."],
+  stock:["භාණ්ඩ තොගය","භාණ්ඩ තොග පරීක්ෂා කිරීම සහ නව තොග එකතු කිරීමේ පහසුකම මෙහි සකස් කෙරේ."],
+  soldiers:["සෙබළ තොරතුරු","සෙබළුන්ගේ තොරතුරු සෙවීම සහ සංස්කරණය කිරීමේ පහසුකම මෙහි සකස් කෙරේ."],
+  history:["නිකුත් කිරීමේ ඉතිහාසය","පෙර සිදුකළ භාණ්ඩ නිකුත් කිරීම් මෙහි පෙන්වනු ලැබේ."],
+  overdue:["කල් ඉකුත් වූ භාණ්ඩ","නියමිත කාලය ඉක්මවූ භාණ්ඩ මෙහි පෙන්වනු ලැබේ."]
+};
+
+function openPage(id){
+  document.getElementById("dashboard").style.display="none";
+  document.getElementById("subpage").classList.add("active");
+  document.getElementById("pageTitle").textContent=pages[id][0];
+  document.getElementById("pageDescription").textContent=pages[id][1];
+  window.scrollTo(0,0);
+}
+
+function goHome(){
+  document.getElementById("dashboard").style.display="block";
+  document.getElementById("subpage").classList.remove("active");
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
