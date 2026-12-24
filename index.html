@@ -61,22 +61,22 @@ main{width:min(1500px,100%);margin:auto;padding:clamp(20px,4vw,52px)}
 .status.success{border-color:#245344;color:#9be7cb;background:#10251f}
 footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
 .modal-backdrop{position:fixed;inset:0;background:rgba(2,7,15,.78);backdrop-filter:blur(7px);z-index:20;display:grid;place-items:center;padding:18px}
-.modal-card{width:min(1040px,100%);max-height:94vh;overflow:auto;background:linear-gradient(145deg,#14243c,#0d1728);border:1px solid #395174;border-radius:24px;padding:clamp(28px,4vw,44px);box-shadow:0 24px 70px #0009}
+.modal-card{width:min(1160px,100%);max-height:95vh;overflow:auto;background:linear-gradient(145deg,#14243c,#0d1728);border:1px solid #395174;border-radius:26px;padding:clamp(34px,4.5vw,50px);box-shadow:0 24px 70px #0009}
 .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:22px}
-.modal-title{font-size:clamp(27px,3vw,34px);font-weight:800;color:var(--gold);margin:0 0 10px}
-.modal-subtitle{font-size:15px;color:var(--muted);line-height:1.8}
+.modal-title{font-size:clamp(30px,3.2vw,37px);font-weight:800;color:var(--gold);margin:0 0 12px}
+.modal-subtitle{font-size:16px;color:var(--muted);line-height:1.85}
 .close-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:#1a2a44;color:var(--text);font-size:22px;cursor:pointer}
-.item-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
-.form-field{display:flex;flex-direction:column;gap:10px}
+.item-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:25px}
+.form-field{display:flex;flex-direction:column;gap:11px}
 .form-field.full{grid-column:1/-1}
-.form-field label{font-size:15px;color:#cbd7e8;font-weight:700}
-.form-field input,.form-field textarea{width:100%;padding:17px 18px;border:1px solid #344b6d;border-radius:13px;background:#091426;color:var(--text);font:inherit;font-size:16px;outline:none;min-height:58px}
+.form-field label{font-size:16px;color:#cbd7e8;font-weight:700}
+.form-field input,.form-field textarea{width:100%;padding:19px 20px;border:1px solid #344b6d;border-radius:14px;background:#091426;color:var(--text);font:inherit;font-size:17px;outline:none;min-height:64px}
 .form-field input:focus,.form-field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4c8dff22}
-.form-field textarea{min-height:120px;resize:vertical}
+.form-field textarea{min-height:136px;resize:vertical}
 .form-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
-.btn-primary{border:1px solid #d7a944;background:linear-gradient(135deg,#f2c45e,#c99436);color:#151b26;padding:16px 26px;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer}
+.btn-primary{border:1px solid #d7a944;background:linear-gradient(135deg,#f2c45e,#c99436);color:#151b26;padding:18px 30px;border-radius:13px;font-size:17px;font-weight:800;cursor:pointer}
 .btn-primary:disabled{opacity:.55;cursor:wait}
-.form-hint{font-size:14px;color:var(--muted);line-height:1.7;margin-top:20px}
+.form-hint{font-size:15px;color:var(--muted);line-height:1.75;margin-top:22px}
 @media(max-width:620px){.item-form{grid-template-columns:1fr}.form-field.full{grid-column:auto}.modal-card{padding:19px}.modal-title{font-size:21px}.form-actions{flex-direction:column-reverse}.form-actions button{width:100%}}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.topbar{padding:13px 16px}.brand-mark{width:42px;height:42px}.brand-name{font-size:18px}.brand-sub{font-size:10px}.user-label{display:none}main{padding:22px 16px}.welcome-row{display:block}.live-pill{margin-top:15px}.stats{gap:11px}.stat{padding:17px;min-height:150px;border-radius:16px}.stat-icon{width:40px;height:40px;font-size:20px}.stat-number{font-size:29px;margin-top:17px}.stat-label{font-size:12px}.menu{grid-template-columns:1fr;gap:12px}.menu-card{min-height:112px;padding:18px}.section-head{margin-top:32px}.section-title{font-size:19px}}
