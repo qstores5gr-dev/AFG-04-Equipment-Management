@@ -156,7 +156,7 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
       <button class="menu-card" type="button" onclick="openReturnForm()"><span class="menu-icon">📥</span><span><div class="menu-name">නැවත භාරගැනීම</div><div class="menu-desc">නිකුත් කළ භාණ්ඩ ආපසු භාරගැනීම</div></span></button>
       <button class="menu-card" type="button" onclick="openItemForm()"><span class="menu-icon">📦</span><span><div class="menu-name">භාණ්ඩ තොගය</div><div class="menu-desc">භාණ්ඩ ඇතුළත් කිරීම සහ තොග පරීක්ෂා කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="showComingSoon('සෙබළ තොරතුරු')"><span class="menu-icon">👥</span><span><div class="menu-name">සෙබළ තොරතුරු</div><div class="menu-desc">සෙබළුන්ගේ තොරතුරු කළමනාකරණය</div></span></button>
-      <button class="menu-card" type="button" onclick="showComingSoon('නිකුත් කිරීමේ ඉතිහාසය')"><span class="menu-icon">📋</span><span><div class="menu-name">නිකුත් කිරීමේ ඉතිහාසය</div><div class="menu-desc">පෙර සිදුකළ නිකුත් කිරීම් පරීක්ෂා කිරීම</div></span></button>
+      <button class="menu-card" type="button" onclick="openIssueHistory()"><span class="menu-icon">📋</span><span><div class="menu-name">නිකුත් කිරීමේ ඉතිහාසය</div><div class="menu-desc">පෙර සිදුකළ නිකුත් කිරීම් පරීක්ෂා කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="openOverdueItems()"><span class="menu-icon">⚠️</span><span><div class="menu-name">කල් ඉකුත් වූ භාණ්ඩ</div><div class="menu-desc">නියමිත කාලය ඉක්මවූ භාණ්ඩ</div></span></button>
     </div>
     <div id="itemModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
@@ -260,6 +260,22 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
         <div id="overdueSummary" class="overdue-summary hidden"></div>
         <div id="overdueContent" class="overdue-loading">දත්ත ලබාගනිමින්...</div>
         <div class="form-actions"><button class="btn" type="button" onclick="loadOverdueItems()">නැවත පරීක්ෂා කරන්න</button><button class="btn-primary" type="button" onclick="closeOverdueItems()">වසන්න</button></div>
+      </div>
+    </div>
+    <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+      <div class="modal-card overdue-modal-card">
+        <div class="modal-head">
+          <div><h2 class="modal-title" id="historyModalTitle">නිකුත් කිරීමේ ඉතිහාසය</h2><div class="modal-subtitle">Service Number එකෙන් සෙබළාගේ සියලු නිකුත් කිරීම් සහ ආපසු භාරදීම් පරීක්ෂා කරන්න.</div></div>
+          <button class="close-btn" type="button" onclick="closeIssueHistory()" aria-label="Close">×</button>
+        </div>
+        <div class="lookup-row">
+          <div class="form-field"><label for="historyServiceNumber">සෙබළාගේ Service Number *</label><input id="historyServiceNumber" type="text" placeholder="උදා: 100766" autocomplete="off"></div>
+          <button class="btn-primary" id="historySearchButton" type="button" onclick="searchIssueHistory()">සොයන්න</button>
+        </div>
+        <div id="historyEmployeeInfo" class="overdue-summary hidden"></div>
+        <div id="historySummary" class="form-hint hidden"></div>
+        <div id="historyContent" class="overdue-loading">සෙබළාගේ සේවා අංකය ඇතුළත් කර සොයන්න.</div>
+        <div class="form-actions"><button class="btn" type="button" onclick="searchIssueHistory()">නැවත පරීක්ෂා කරන්න</button><button class="btn-primary" type="button" onclick="closeIssueHistory()">වසන්න</button></div>
       </div>
     </div>
     <div id="appStatus" class="status">Dashboard දත්ත ලබාගනිමින්...</div>
@@ -418,6 +434,107 @@ function renderOverdueItems(items) {
     days.textContent = (Number(item.daysOverdue) || 0) + " දින";
     daysCell.appendChild(days);
     row.appendChild(daysCell);
+    tbody.appendChild(row);
+  });
+  table.appendChild(tbody);
+  content.appendChild(table);
+}
+
+let issueHistoryEmployee = null;
+
+function openIssueHistory() {
+  document.getElementById("historyServiceNumber").value = "";
+  document.getElementById("historyEmployeeInfo").classList.add("hidden");
+  document.getElementById("historySummary").classList.add("hidden");
+  const content = document.getElementById("historyContent");
+  content.className = "overdue-loading";
+  content.textContent = "සෙබළාගේ සේවා අංකය ඇතුළත් කර සොයන්න.";
+  issueHistoryEmployee = null;
+  document.getElementById("historyModal").classList.remove("hidden");
+  document.getElementById("historyServiceNumber").focus();
+}
+
+function closeIssueHistory() {
+  document.getElementById("historyModal").classList.add("hidden");
+}
+
+async function searchIssueHistory() {
+  const serviceNumber = document.getElementById("historyServiceNumber").value.trim();
+  const button = document.getElementById("historySearchButton");
+  const content = document.getElementById("historyContent");
+  const employeeInfo = document.getElementById("historyEmployeeInfo");
+  const summary = document.getElementById("historySummary");
+  if (!serviceNumber) {
+    content.className = "status error";
+    content.textContent = "Service Number එක ඇතුළත් කරන්න.";
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "සොයමින්...";
+  content.className = "overdue-loading";
+  content.textContent = "නිකුත් කිරීමේ ඉතිහාසය Google Sheets වෙතින් ලබාගනිමින්...";
+  employeeInfo.classList.add("hidden");
+  summary.classList.add("hidden");
+  try {
+    const result = await callBackend({action:"getIssueHistory",idToken:currentIdToken,serviceNumber});
+    if (!result || result.success !== true) throw new Error((result && result.message) || "දත්ත ලබාගත නොහැක.");
+    issueHistoryEmployee = result.data.employee || null;
+    const records = Array.isArray(result.data.records) ? result.data.records : [];
+    const emp = issueHistoryEmployee || {};
+    employeeInfo.textContent = "සේවා අංකය: " + (emp.serviceNumber || serviceNumber) + " | නිලය: " + (emp.rank || "") + " | නම: " + (emp.name || "");
+    employeeInfo.classList.remove("hidden");
+    renderIssueHistory(records);
+    summary.textContent = "නිකුත් කළ භාණ්ඩ වාර්තා: " + records.length;
+    summary.classList.remove("hidden");
+  } catch (error) {
+    content.className = "status error";
+    content.textContent = "ඉතිහාසය ලබාගැනීම අසාර්ථකයි: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "සොයන්න";
+  }
+}
+
+function renderIssueHistory(records) {
+  const content = document.getElementById("historyContent");
+  content.innerHTML = "";
+  if (!records.length) {
+    content.className = "overdue-empty";
+    content.textContent = "මෙම සෙබළාට අදාළ නිකුත් කිරීමේ ඉතිහාසයක් හමු නොවීය.";
+    return;
+  }
+  content.className = "overdue-table-wrap";
+  const table = document.createElement("table");
+  table.className = "overdue-table";
+  const headers = ["නිකුත් කළ දිනය","භාණ්ඩය","නිකුත් කළ ප්‍රමාණය","ආපසු භාරදුන්","ඉතිරි","Due Date","භාණ්ඩ තත්ත්වය","නිකුත් කිරීමේ ID","ආපසු භාරදීම් විස්තර"];
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  headers.forEach(label => { const th = document.createElement("th"); th.textContent = label; headRow.appendChild(th); });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+  const tbody = document.createElement("tbody");
+  records.forEach(record => {
+    const row = document.createElement("tr");
+    const returnDetails = (record.returns || []).map(entry =>
+      [entry.returnDate, entry.condition, "ප්‍රමාණය: " + entry.quantity, entry.receivedBy, entry.notes].filter(Boolean).join(" | ")
+    ).join("\n") || "ආපසු භාරදීමක් නැත";
+    const values = [
+      record.issueDate || "—",
+      record.itemName || "—",
+      record.issuedQuantity ?? 0,
+      record.returnedQuantity ?? 0,
+      record.outstandingQuantity ?? 0,
+      record.dueDate || "—",
+      record.itemStatus || record.issueStatus || "—",
+      record.issueId || "—",
+      returnDetails
+    ];
+    values.forEach((value, index) => {
+      const td = document.createElement("td");
+      td.textContent = String(value);
+      if (index === 8) td.style.whiteSpace = "pre-line";
+      row.appendChild(td);
+    });
     tbody.appendChild(row);
   });
   table.appendChild(tbody);
