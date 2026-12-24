@@ -93,6 +93,18 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
 .item-choice:hover{border-color:var(--gold);background:#172943}
 .item-choice strong{display:block;color:var(--gold);font-size:16px;margin-bottom:5px}
 .item-choice small{color:var(--muted);font-size:13px}
+.overdue-modal-card{width:min(1320px,100%)}
+.overdue-summary{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:8px 0 20px;padding:18px 20px;border:1px solid #704044;border-radius:14px;background:#28171d;color:#ffb0b0;font-size:17px;font-weight:800}
+.overdue-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.overdue-table{width:100%;min-width:980px;border-collapse:collapse;font-size:15px}
+.overdue-table th,.overdue-table td{padding:15px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.overdue-table th{background:#172943;color:var(--gold);white-space:nowrap}
+.overdue-table tr:last-child td{border-bottom:0}
+.overdue-days{display:inline-block;padding:7px 10px;border:1px solid #704044;border-radius:9px;background:#28171d;color:#ffb0b0;font-weight:800;white-space:nowrap}
+.overdue-empty{padding:35px 22px;text-align:center;border:1px solid #245344;border-radius:14px;background:#10251f;color:#9be7cb;font-size:18px;line-height:1.8}
+.overdue-loading{padding:30px;text-align:center;color:var(--muted);font-size:17px}
+@media(max-width:620px){.overdue-summary{align-items:flex-start;flex-direction:column;font-size:15px}.overdue-table th,.overdue-table td{padding:12px 10px}}
+
 @media(max-width:620px){.item-form{grid-template-columns:1fr}.form-field.full{grid-column:auto}.modal-card{padding:19px}.modal-title{font-size:21px}.form-actions{flex-direction:column-reverse}.form-actions button{width:100%}}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.topbar{padding:13px 16px}.brand-mark{width:42px;height:42px}.brand-name{font-size:18px}.brand-sub{font-size:10px}.user-label{display:none}main{padding:22px 16px}.welcome-row{display:block}.live-pill{margin-top:15px}.stats{gap:11px}.stat{padding:17px;min-height:150px;border-radius:16px}.stat-icon{width:40px;height:40px;font-size:20px}.stat-number{font-size:29px;margin-top:17px}.stat-label{font-size:12px}.menu{grid-template-columns:1fr;gap:12px}.menu-card{min-height:112px;padding:18px}.section-head{margin-top:32px}.section-title{font-size:19px}}
@@ -144,7 +156,7 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
       <button class="menu-card" type="button" onclick="openItemForm()"><span class="menu-icon">📦</span><span><div class="menu-name">භාණ්ඩ තොගය</div><div class="menu-desc">භාණ්ඩ ඇතුළත් කිරීම සහ තොග පරීක්ෂා කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="showComingSoon('සෙබළ තොරතුරු')"><span class="menu-icon">👥</span><span><div class="menu-name">සෙබළ තොරතුරු</div><div class="menu-desc">සෙබළුන්ගේ තොරතුරු කළමනාකරණය</div></span></button>
       <button class="menu-card" type="button" onclick="showComingSoon('නිකුත් කිරීමේ ඉතිහාසය')"><span class="menu-icon">📋</span><span><div class="menu-name">නිකුත් කිරීමේ ඉතිහාසය</div><div class="menu-desc">පෙර සිදුකළ නිකුත් කිරීම් පරීක්ෂා කිරීම</div></span></button>
-      <button class="menu-card" type="button" onclick="showComingSoon('කල් ඉකුත් වූ භාණ්ඩ')"><span class="menu-icon">⚠️</span><span><div class="menu-name">කල් ඉකුත් වූ භාණ්ඩ</div><div class="menu-desc">නියමිත කාලය ඉක්මවූ භාණ්ඩ</div></span></button>
+      <button class="menu-card" type="button" onclick="openOverdueItems()"><span class="menu-icon">⚠️</span><span><div class="menu-name">කල් ඉකුත් වූ භාණ්ඩ</div><div class="menu-desc">නියමිත කාලය ඉක්මවූ භාණ්ඩ</div></span></button>
     </div>
     <div id="itemModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
       <div class="modal-card">
@@ -217,6 +229,17 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
           <div class="form-hint">නිකුත් කළ දිනයේ සිට දින 14කින් ආපසු භාරදිය යුතුය. තොගය සාර්ථකව පරීක්ෂා කළ පසු පමණක් නිකුත් කිරීම සුරැකේ.</div>
           <div class="issue-submit-row"><button class="btn" type="button" onclick="closeIssueForm()">අවලංගු කරන්න</button><button class="btn-primary" id="submitIssueButton" type="submit">භාණ්ඩ නිකුත් කිරීම තහවුරු කරන්න</button></div>
         </form>
+      </div>
+    </div>
+    <div id="overdueModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="overdueModalTitle">
+      <div class="modal-card overdue-modal-card">
+        <div class="modal-head">
+          <div><h2 class="modal-title" id="overdueModalTitle">කල් ඉකුත් වූ භාණ්ඩ</h2><div class="modal-subtitle">නියමිත භාරදීමේ දිනය ඉක්මවා ඇති සහ තවමත් ආපසු භාර නොදුන් භාණ්ඩ.</div></div>
+          <button class="close-btn" type="button" onclick="closeOverdueItems()" aria-label="Close">×</button>
+        </div>
+        <div id="overdueSummary" class="overdue-summary hidden"></div>
+        <div id="overdueContent" class="overdue-loading">දත්ත ලබාගනිමින්...</div>
+        <div class="form-actions"><button class="btn" type="button" onclick="loadOverdueItems()">නැවත පරීක්ෂා කරන්න</button><button class="btn-primary" type="button" onclick="closeOverdueItems()">වසන්න</button></div>
       </div>
     </div>
     <div id="appStatus" class="status">Dashboard දත්ත ලබාගනිමින්...</div>
@@ -302,6 +325,83 @@ function renderDashboard(data) {
   document.getElementById("currentStock").textContent = Number(data.currentStock || 0).toLocaleString();
   document.getElementById("soldiersIssued").textContent = Number(data.soldiersIssued || 0).toLocaleString();
   document.getElementById("overdueItems").textContent = Number(data.overdueItems || 0).toLocaleString();
+}
+
+function openOverdueItems() {
+  document.getElementById("overdueModal").classList.remove("hidden");
+  loadOverdueItems();
+}
+
+function closeOverdueItems() {
+  document.getElementById("overdueModal").classList.add("hidden");
+}
+
+async function loadOverdueItems() {
+  const content = document.getElementById("overdueContent");
+  const summary = document.getElementById("overdueSummary");
+  content.className = "overdue-loading";
+  content.textContent = "කල් ඉකුත් වූ භාණ්ඩ සොයමින්...";
+  summary.classList.add("hidden");
+  const refreshButton = document.querySelector('#overdueModal button[onclick="loadOverdueItems()"]');
+  if (refreshButton) { refreshButton.disabled = true; refreshButton.textContent = "පරීක්ෂා කරමින්..."; }
+  try {
+    const result = await callBackend({action:"getOverdueItems", idToken:currentIdToken});
+    if (!result || result.success !== true) throw new Error((result && result.message) || "දත්ත ලබාගත නොහැක.");
+    renderOverdueItems(Array.isArray(result.data) ? result.data : []);
+  } catch (error) {
+    content.className = "status error";
+    content.textContent = "කල් ඉකුත් වූ භාණ්ඩ ලබාගැනීම අසාර්ථකයි: " + error.message;
+  } finally {
+    if (refreshButton) { refreshButton.disabled = false; refreshButton.textContent = "නැවත පරීක්ෂා කරන්න"; }
+  }
+}
+
+function renderOverdueItems(items) {
+  const content = document.getElementById("overdueContent");
+  const summary = document.getElementById("overdueSummary");
+  summary.textContent = "කල් ඉකුත් වූ භාණ්ඩ වාර්තා: " + items.length;
+  summary.classList.remove("hidden");
+  content.innerHTML = "";
+  if (!items.length) {
+    content.className = "overdue-empty";
+    content.textContent = "දැනට කල් ඉකුත් වූ සහ ආපසු භාරදීමට ඉතිරි භාණ්ඩ නැත.";
+    return;
+  }
+
+  content.className = "overdue-table-wrap";
+  const table = document.createElement("table");
+  table.className = "overdue-table";
+  const headers = ["සෙබළාගේ Service Number","නිලය / නම","භාණ්ඩය","නිකුත් කළ ප්‍රමාණය","ආපසු භාරදුන්","ඉතිරි ප්‍රමාණය","නිකුත් කළ දිනය","භාරදිය යුතු දිනය","කල් ඉකුත් වූ දින"];
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  headers.forEach(label => { const th = document.createElement("th"); th.textContent = label; headRow.appendChild(th); });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  items.forEach(item => {
+    const row = document.createElement("tr");
+    const values = [
+      item.serviceNumber || "",
+      [item.rank, item.employeeName].filter(Boolean).join(" "),
+      item.itemName || "",
+      item.issuedQuantity ?? 0,
+      item.returnedQuantity ?? 0,
+      item.outstandingQuantity ?? 0,
+      item.issueDate || "—",
+      item.dueDate || "—"
+    ];
+    values.forEach(value => { const td = document.createElement("td"); td.textContent = String(value); row.appendChild(td); });
+    const daysCell = document.createElement("td");
+    const days = document.createElement("span");
+    days.className = "overdue-days";
+    days.textContent = (Number(item.daysOverdue) || 0) + " දින";
+    daysCell.appendChild(days);
+    row.appendChild(daysCell);
+    tbody.appendChild(row);
+  });
+  table.appendChild(tbody);
+  content.appendChild(table);
 }
 
 function openItemForm() {
