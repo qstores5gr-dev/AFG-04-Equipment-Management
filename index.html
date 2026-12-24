@@ -77,6 +77,17 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
 .btn-primary{border:1px solid #d7a944;background:linear-gradient(135deg,#f2c45e,#c99436);color:#151b26;padding:18px 30px;border-radius:13px;font-size:17px;font-weight:800;cursor:pointer}
 .btn-primary:disabled{opacity:.55;cursor:wait}
 .form-hint{font-size:15px;color:var(--muted);line-height:1.75;margin-top:22px}
+.lookup-row{display:flex;gap:12px;align-items:stretch}
+.lookup-row input{flex:1;min-width:0}
+.lookup-btn{border:1px solid #52709a;background:#1b3150;color:var(--text);padding:0 22px;border-radius:13px;font-size:16px;font-weight:800;cursor:pointer}
+.lookup-btn:hover{border-color:var(--gold)}
+.issue-info{padding:17px 19px;border:1px solid var(--line);border-radius:14px;background:#0b1729;color:var(--muted);font-size:16px;line-height:1.8;margin-top:13px}
+.issue-list{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+.issue-list th,.issue-list td{padding:13px 10px;border-bottom:1px solid var(--line);text-align:left}
+.issue-list th{color:var(--gold)}
+.issue-remove{border:1px solid #704044;background:#28171d;color:#ffb0b0;padding:7px 11px;border-radius:9px;cursor:pointer}
+.issue-submit-row{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}
+.issue-small-note{font-size:14px;color:var(--muted);line-height:1.7;margin-top:8px}
 @media(max-width:620px){.item-form{grid-template-columns:1fr}.form-field.full{grid-column:auto}.modal-card{padding:19px}.modal-title{font-size:21px}.form-actions{flex-direction:column-reverse}.form-actions button{width:100%}}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.topbar{padding:13px 16px}.brand-mark{width:42px;height:42px}.brand-name{font-size:18px}.brand-sub{font-size:10px}.user-label{display:none}main{padding:22px 16px}.welcome-row{display:block}.live-pill{margin-top:15px}.stats{gap:11px}.stat{padding:17px;min-height:150px;border-radius:16px}.stat-icon{width:40px;height:40px;font-size:20px}.stat-number{font-size:29px;margin-top:17px}.stat-label{font-size:12px}.menu{grid-template-columns:1fr;gap:12px}.menu-card{min-height:112px;padding:18px}.section-head{margin-top:32px}.section-title{font-size:19px}}
@@ -123,7 +134,7 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
 
     <div class="section-head"><div class="section-title">ප්‍රධාන මෙනුව</div><div class="section-caption">MAIN MENU</div></div>
     <div class="menu">
-      <button class="menu-card" type="button" onclick="showComingSoon('භාණ්ඩ නිකුත් කිරීම')"><span class="menu-icon">📤</span><span><div class="menu-name">භාණ්ඩ නිකුත් කිරීම</div><div class="menu-desc">සෙබළුන් වෙත භාණ්ඩ නිකුත් කිරීම</div></span></button>
+      <button class="menu-card" type="button" onclick="openIssueForm()"><span class="menu-icon">📤</span><span><div class="menu-name">භාණ්ඩ නිකුත් කිරීම</div><div class="menu-desc">සෙබළුන් වෙත භාණ්ඩ නිකුත් කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="showComingSoon('නැවත භාරගැනීම')"><span class="menu-icon">📥</span><span><div class="menu-name">නැවත භාරගැනීම</div><div class="menu-desc">නිකුත් කළ භාණ්ඩ ආපසු භාරගැනීම</div></span></button>
       <button class="menu-card" type="button" onclick="openItemForm()"><span class="menu-icon">📦</span><span><div class="menu-name">භාණ්ඩ තොගය</div><div class="menu-desc">භාණ්ඩ ඇතුළත් කිරීම සහ තොග පරීක්ෂා කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="showComingSoon('සෙබළ තොරතුරු')"><span class="menu-icon">👥</span><span><div class="menu-name">සෙබළ තොරතුරු</div><div class="menu-desc">සෙබළුන්ගේ තොරතුරු කළමනාකරණය</div></span></button>
@@ -148,6 +159,49 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
           </div>
           <div class="form-hint">* ලකුණ ඇති තොරතුරු අනිවාර්යයි. එකම නම ඇති භාණ්ඩයක් නැවත ඇතුළත් කළ නොහැක.</div>
           <div class="form-actions"><button class="btn" type="button" onclick="closeItemForm()">අවලංගු කරන්න</button><button class="btn-primary" id="saveItemButton" type="submit">භාණ්ඩය සුරකින්න</button></div>
+        </form>
+      </div>
+    </div>
+    <div id="issueModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="issueModalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div><h2 class="modal-title" id="issueModalTitle">භාණ්ඩ නිකුත් කිරීම</h2><div class="modal-subtitle">සෙබළාගේ සේවා අංකය සහ නිකුත් කරන භාණ්ඩ ඇතුළත් කරන්න.</div></div>
+          <button class="close-btn" type="button" onclick="closeIssueForm()" aria-label="Close">×</button>
+        </div>
+        <form id="issueForm" onsubmit="submitStockIssue(event)">
+          <div class="item-form">
+            <div class="form-field full">
+              <label for="issueServiceNumber">සෙබළාගේ Service Number *</label>
+              <div class="lookup-row"><input id="issueServiceNumber" required placeholder="උදා: සෙ/ජි100766"><button class="lookup-btn" type="button" id="lookupEmployeeButton" onclick="lookupIssueEmployee()">සොයන්න</button></div>
+              <div id="issueEmployeeInfo" class="issue-info hidden"></div>
+            </div>
+            <div class="form-field full">
+              <label for="issueItemId">භාණ්ඩයේ Item ID *</label>
+              <div class="lookup-row"><input id="issueItemId" placeholder="භාණ්ඩයේ Item ID එක ඇතුළත් කරන්න"><button class="lookup-btn" type="button" id="lookupItemButton" onclick="lookupIssueItem()">තොගය බලන්න</button></div>
+              <div id="issueItemInfo" class="issue-info hidden"></div>
+            </div>
+            <div class="form-field">
+              <label for="issueQuantity">නිකුත් කරන ප්‍රමාණය *</label>
+              <input id="issueQuantity" type="number" min="0.01" step="any" placeholder="ප්‍රමාණය">
+            </div>
+            <div class="form-field">
+              <label for="issueIssuedBy">නිකුත් කරන නිලධාරියා</label>
+              <input id="issueIssuedBy" maxlength="120" placeholder="නම / තනතුර">
+            </div>
+            <div class="form-field full">
+              <button class="btn-primary" type="button" id="addIssueItemButton" onclick="addIssueItem()" style="width:100%">+ නිකුත් කිරීමේ ලැයිස්තුවට එක් කරන්න</button>
+            </div>
+            <div class="form-field full">
+              <label>නිකුත් කරන භාණ්ඩ ලැයිස්තුව</label>
+              <div id="issueItemsList" class="issue-info">තවම භාණ්ඩ එකතු කර නැත.</div>
+            </div>
+            <div class="form-field full">
+              <label for="issueNotes">සටහන්</label>
+              <textarea id="issueNotes" maxlength="500" placeholder="අමතර සටහන් (අත්‍යවශ්‍ය නොවේ)"></textarea>
+            </div>
+          </div>
+          <div class="form-hint">නිකුත් කළ දිනයේ සිට දින 14කින් ආපසු භාරදිය යුතුය. තොගය සාර්ථකව පරීක්ෂා කළ පසු පමණක් නිකුත් කිරීම සුරැකේ.</div>
+          <div class="issue-submit-row"><button class="btn" type="button" onclick="closeIssueForm()">අවලංගු කරන්න</button><button class="btn-primary" id="submitIssueButton" type="submit">භාණ්ඩ නිකුත් කිරීම තහවුරු කරන්න</button></div>
         </form>
       </div>
     </div>
@@ -285,6 +339,173 @@ async function submitNewItem(event) {
   } finally {
     button.disabled = false;
     button.textContent = "භාණ්ඩය සුරකින්න";
+  }
+}
+
+let issueEmployee = null;
+let issueSelectedItem = null;
+let issueItems = [];
+
+function openIssueForm() {
+  document.getElementById("issueForm").reset();
+  issueEmployee = null;
+  issueSelectedItem = null;
+  issueItems = [];
+  document.getElementById("issueEmployeeInfo").classList.add("hidden");
+  document.getElementById("issueItemInfo").classList.add("hidden");
+  renderIssueItems();
+  document.getElementById("issueModal").classList.remove("hidden");
+  document.getElementById("issueServiceNumber").focus();
+}
+
+function closeIssueForm() {
+  document.getElementById("issueModal").classList.add("hidden");
+}
+
+async function lookupIssueEmployee() {
+  const serviceNumber = document.getElementById("issueServiceNumber").value.trim();
+  const button = document.getElementById("lookupEmployeeButton");
+  if (!serviceNumber) {
+    setStatus("Service Number එක ඇතුළත් කරන්න.", "error");
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "සොයමින්...";
+  try {
+    const result = await callBackend({action:"findEmployee", idToken:currentIdToken, serviceNumber});
+    if (!result || result.success !== true) throw new Error((result && result.message) || "සෙබළා සොයාගත නොහැක.");
+    issueEmployee = result.data;
+    const info = document.getElementById("issueEmployeeInfo");
+    info.textContent = "සේවා අංකය: " + issueEmployee.serviceNumber + " | නිලය: " + issueEmployee.rank + " | නම: " + issueEmployee.name;
+    info.classList.remove("hidden");
+  } catch (error) {
+    issueEmployee = null;
+    setStatus("සෙබළා සෙවීම අසාර්ථකයි: " + error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "සොයන්න";
+  }
+}
+
+async function lookupIssueItem() {
+  const itemId = document.getElementById("issueItemId").value.trim();
+  const button = document.getElementById("lookupItemButton");
+  if (!itemId) {
+    setStatus("Item ID එක ඇතුළත් කරන්න.", "error");
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "පරීක්ෂා කරමින්...";
+  try {
+    const result = await callBackend({action:"findItem", idToken:currentIdToken, itemId});
+    if (!result || result.success !== true) throw new Error((result && result.message) || "භාණ්ඩය සොයාගත නොහැක.");
+    issueSelectedItem = result.data;
+    const info = document.getElementById("issueItemInfo");
+    info.textContent = "භාණ්ඩය: " + issueSelectedItem.itemName + " | ඒකකය: " + issueSelectedItem.unit + " | දැනට ඇති තොගය: " + issueSelectedItem.availableStock;
+    info.classList.remove("hidden");
+    document.getElementById("issueQuantity").focus();
+  } catch (error) {
+    issueSelectedItem = null;
+    setStatus("භාණ්ඩය සෙවීම අසාර්ථකයි: " + error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "තොගය බලන්න";
+  }
+}
+
+function addIssueItem() {
+  if (!issueSelectedItem) {
+    setStatus("මුලින්ම භාණ්ඩයේ තොගය පරීක්ෂා කරන්න.", "error");
+    return;
+  }
+  const quantity = Number(document.getElementById("issueQuantity").value);
+  if (!Number.isFinite(quantity) || quantity <= 0) {
+    setStatus("නිවැරදි නිකුත් ප්‍රමාණයක් ඇතුළත් කරන්න.", "error");
+    return;
+  }
+  const existing = issueItems.find(item => item.itemId === issueSelectedItem.itemId);
+  const totalQuantity = quantity + (existing ? existing.quantity : 0);
+  if (totalQuantity > issueSelectedItem.availableStock) {
+    setStatus("ප්‍රමාණවත් තොගයක් නැහැ. දැනට ඇති තොගය: " + issueSelectedItem.availableStock, "error");
+    return;
+  }
+  if (existing) existing.quantity = totalQuantity;
+  else issueItems.push({itemId:issueSelectedItem.itemId, itemName:issueSelectedItem.itemName, unit:issueSelectedItem.unit, availableStock:issueSelectedItem.availableStock, quantity});
+  document.getElementById("issueQuantity").value = "";
+  issueSelectedItem = null;
+  document.getElementById("issueItemId").value = "";
+  document.getElementById("issueItemInfo").classList.add("hidden");
+  renderIssueItems();
+  setStatus("භාණ්ඩය නිකුත් කිරීමේ ලැයිස්තුවට එක් කළා.", "success");
+}
+
+function renderIssueItems() {
+  const container = document.getElementById("issueItemsList");
+  if (!issueItems.length) {
+    container.textContent = "තවම භාණ්ඩ එකතු කර නැත.";
+    return;
+  }
+  container.innerHTML = "";
+  const table = document.createElement("table");
+  table.className = "issue-list";
+  const head = document.createElement("thead");
+  head.innerHTML = "<tr><th>භාණ්ඩය</th><th>ප්‍රමාණය</th><th></th></tr>";
+  table.appendChild(head);
+  const body = document.createElement("tbody");
+  issueItems.forEach((item, index) => {
+    const row = document.createElement("tr");
+    const name = document.createElement("td");
+    name.textContent = item.itemName;
+    const qty = document.createElement("td");
+    qty.textContent = item.quantity + " " + item.unit;
+    const action = document.createElement("td");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "issue-remove";
+    remove.textContent = "ඉවත්";
+    remove.addEventListener("click", () => {
+      issueItems.splice(index, 1);
+      renderIssueItems();
+    });
+    action.appendChild(remove);
+    row.append(name, qty, action);
+    body.appendChild(row);
+  });
+  table.appendChild(body);
+  container.appendChild(table);
+}
+
+async function submitStockIssue(event) {
+  event.preventDefault();
+  if (!issueEmployee) {
+    setStatus("මුලින්ම Service Number එක සොයා තහවුරු කරන්න.", "error");
+    return;
+  }
+  if (!issueItems.length) {
+    setStatus("නිකුත් කරන භාණ්ඩ ලැයිස්තුවට අවම වශයෙන් එක් භාණ්ඩයක් එක් කරන්න.", "error");
+    return;
+  }
+  const button = document.getElementById("submitIssueButton");
+  button.disabled = true;
+  button.textContent = "සුරකිමින්...";
+  try {
+    const issue = {
+      serviceNumber: issueEmployee.serviceNumber,
+      issuedBy: document.getElementById("issueIssuedBy").value.trim(),
+      notes: document.getElementById("issueNotes").value.trim(),
+      items: issueItems.map(item => ({itemId:item.itemId, quantity:item.quantity}))
+    };
+    const result = await callBackend({action:"createStockIssue", idToken:currentIdToken, issue});
+    if (!result || result.success !== true) throw new Error((result && result.message) || "නිකුත් කිරීම සුරැකීමට නොහැකි විය.");
+    closeIssueForm();
+    setStatus("භාණ්ඩ නිකුත් කිරීම සාර්ථකයි. Issue ID: " + result.data.issueId + " | ආපසු භාරදිය යුතු දිනය: " + new Date(result.data.dueDate).toLocaleDateString("si-LK"), "success");
+    const dashboard = await callBackend({action:"dashboard", idToken:currentIdToken});
+    if (dashboard && dashboard.success === true) renderDashboard(dashboard.data || {});
+  } catch (error) {
+    setStatus("භාණ්ඩ නිකුත් කිරීම අසාර්ථකයි: " + error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "භාණ්ඩ නිකුත් කිරීම තහවුරු කරන්න";
   }
 }
 
