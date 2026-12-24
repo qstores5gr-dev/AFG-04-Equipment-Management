@@ -180,6 +180,14 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
               <div class="lookup-row"><input id="issueServiceNumber" required placeholder="උදා: සෙ/ජි100766"><button class="lookup-btn" type="button" id="lookupEmployeeButton" onclick="lookupIssueEmployee()">සොයන්න</button></div>
               <div id="issueEmployeeInfo" class="issue-info hidden"></div>
             </div>
+            <div class="form-field full hidden" id="issueWhatsappField">
+              <label for="issueWhatsappNumber">සෙබළාගේ WhatsApp අංකය</label>
+              <div class="lookup-row">
+                <input id="issueWhatsappNumber" type="tel" inputmode="tel" maxlength="20" placeholder="07XXXXXXXX හෝ +947XXXXXXXX">
+                <button class="lookup-btn" type="button" id="saveWhatsappButton" onclick="saveIssueEmployeeWhatsapp()">අංකය සුරකින්න</button>
+              </div>
+              <div class="issue-small-note">අංකය Employ Sheet එකේ සුරැකේ. WhatsApp පණිවිඩ යැවීම සඳහා පසුව භාවිතා කළ හැක.</div>
+            </div>
             <div class="form-field full">
               <label for="issueItemId">භාණ්ඩයේ නම හෝ Item ID *</label>
               <div class="lookup-row"><input id="issueItemId" placeholder="භාණ්ඩයේ නම හෝ නමේ කොටසක් ටයිප් කරන්න"><button class="lookup-btn" type="button" id="lookupItemButton" onclick="lookupIssueItem()">භාණ්ඩය සොයන්න</button></div>
@@ -358,6 +366,8 @@ function openIssueForm() {
   issueSelectedItem = null;
   issueItems = [];
   document.getElementById("issueEmployeeInfo").classList.add("hidden");
+  document.getElementById("issueWhatsappField").classList.add("hidden");
+  document.getElementById("issueWhatsappNumber").value = "";
   document.getElementById("issueItemInfo").classList.add("hidden");
   document.getElementById("issueItemResults").classList.add("hidden");
   renderIssueItems();
@@ -385,12 +395,55 @@ async function lookupIssueEmployee() {
     const info = document.getElementById("issueEmployeeInfo");
     info.textContent = "සේවා අංකය: " + issueEmployee.serviceNumber + " | නිලය: " + issueEmployee.rank + " | නම: " + issueEmployee.name;
     info.classList.remove("hidden");
+    document.getElementById("issueWhatsappNumber").value = issueEmployee.whatsappNumber || "";
+    document.getElementById("issueWhatsappField").classList.remove("hidden");
   } catch (error) {
     issueEmployee = null;
     setStatus("සෙබළා සෙවීම අසාර්ථකයි: " + error.message, "error");
   } finally {
     button.disabled = false;
     button.textContent = "සොයන්න";
+  }
+}
+
+async function saveIssueEmployeeWhatsapp() {
+  if (!issueEmployee) {
+    setStatus("මුලින්ම Service Number එක සොයා තහවුරු කරන්න.", "error");
+    return;
+  }
+  const input = document.getElementById("issueWhatsappNumber");
+  const rawNumber = input.value.trim();
+  const digits = rawNumber.replace(/\D/g, "");
+  if (!rawNumber) {
+    setStatus("WhatsApp අංකය ඇතුළත් කරන්න.", "error");
+    input.focus();
+    return;
+  }
+  if (!((digits.length === 10 && digits.startsWith("07")) ||
+        (digits.length === 11 && digits.startsWith("94")))) {
+    setStatus("ශ්‍රී ලංකාවේ නිවැරදි ජංගම අංකයක් ඇතුළත් කරන්න. උදා: 07XXXXXXXX හෝ +947XXXXXXXX", "error");
+    input.focus();
+    return;
+  }
+  const button = document.getElementById("saveWhatsappButton");
+  button.disabled = true;
+  button.textContent = "සුරකිමින්...";
+  try {
+    const result = await callBackend({
+      action: "updateEmployeeWhatsApp",
+      idToken: currentIdToken,
+      serviceNumber: issueEmployee.serviceNumber,
+      whatsappNumber: rawNumber
+    });
+    if (!result || result.success !== true) throw new Error((result && result.message) || "WhatsApp අංකය සුරැකීමට නොහැකි විය.");
+    issueEmployee.whatsappNumber = result.data.whatsappNumber || rawNumber;
+    input.value = issueEmployee.whatsappNumber;
+    setStatus("WhatsApp අංකය Employ Sheet එකේ සාර්ථකව යාවත්කාලීන කළා.", "success");
+  } catch (error) {
+    setStatus("WhatsApp අංකය සුරැකීම අසාර්ථකයි: " + error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "අංකය සුරකින්න";
   }
 }
 
@@ -528,6 +581,25 @@ async function submitStockIssue(event) {
   button.disabled = true;
   button.textContent = "සුරකිමින්...";
   try {
+    const currentWhatsapp = document.getElementById("issueWhatsappNumber").value.trim();
+    const savedWhatsapp = String(issueEmployee.whatsappNumber || "").trim();
+    if (currentWhatsapp && currentWhatsapp !== savedWhatsapp) {
+      const digits = currentWhatsapp.replace(/\D/g, "");
+      if (!((digits.length === 10 && digits.startsWith("07")) ||
+            (digits.length === 11 && digits.startsWith("94")))) {
+        throw new Error("නිවැරදි WhatsApp අංකයක් ඇතුළත් කරන්න.");
+      }
+      const phoneSave = await callBackend({
+        action: "updateEmployeeWhatsApp",
+        idToken: currentIdToken,
+        serviceNumber: issueEmployee.serviceNumber,
+        whatsappNumber: currentWhatsapp
+      });
+      if (!phoneSave || phoneSave.success !== true) {
+        throw new Error((phoneSave && phoneSave.message) || "WhatsApp අංකය සුරැකීමට නොහැකි විය.");
+      }
+      issueEmployee.whatsappNumber = phoneSave.data.whatsappNumber || currentWhatsapp;
+    }
     const issue = {
       serviceNumber: issueEmployee.serviceNumber,
       issuedBy: document.getElementById("issueIssuedBy").value.trim(),
