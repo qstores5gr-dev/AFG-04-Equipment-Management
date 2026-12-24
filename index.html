@@ -93,6 +93,9 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
 .item-choice:hover{border-color:var(--gold);background:#172943}
 .item-choice strong{display:block;color:var(--gold);font-size:16px;margin-bottom:5px}
 .item-choice small{color:var(--muted);font-size:13px}
+
+.soldier-search-row{align-items:flex-end;margin:18px 0}.soldier-search-row .form-field:first-child{flex:2}.soldier-search-row .form-field:nth-child(2){flex:1}.soldier-search-row select{width:100%;min-height:64px;padding:16px;border:1px solid #344b6d;border-radius:14px;background:#091426;color:var(--text);font:inherit;font-size:17px}.soldier-search-button{min-height:64px;white-space:nowrap}.soldier-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:14px 0 20px}.soldier-toolbar .form-hint{margin:0}.soldier-add-form{padding:24px;margin:20px 0;border:1px solid #526b8e;border-radius:18px;background:#0b1729}.soldier-section-title{font-size:22px;color:var(--gold);margin:0 0 20px}.soldier-list-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:15px}.soldier-table{width:100%;border-collapse:collapse;min-width:850px;font-size:15px}.soldier-table th,.soldier-table td{padding:16px 14px;text-align:left;border-bottom:1px solid var(--line);line-height:1.6}.soldier-table th{color:var(--gold);background:#101e33}.soldier-status{display:inline-block;padding:6px 11px;border-radius:20px;font-weight:800;font-size:13px}.soldier-status.active{background:#123b31;color:#8ce2c3}.soldier-status.inactive{background:#3b252b;color:#ffb0b0}.soldier-deactivate{border:1px solid #704044;background:#28171d;color:#ffb0b0;padding:9px 13px;border-radius:9px;font-weight:700;cursor:pointer}.soldier-empty{padding:28px;text-align:center;color:var(--muted)}@media(max-width:700px){.soldier-search-row{display:grid;grid-template-columns:1fr}.soldier-search-button{width:100%}.soldier-toolbar{align-items:stretch;flex-direction:column}.soldier-toolbar button{width:100%}.soldier-add-form{padding:16px}}
+
 .overdue-modal-card{width:min(1320px,100%)}
 .overdue-summary{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:8px 0 20px;padding:18px 20px;border:1px solid #704044;border-radius:14px;background:#28171d;color:#ffb0b0;font-size:17px;font-weight:800}
 .overdue-table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:14px}
@@ -155,11 +158,30 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
       <button class="menu-card" type="button" onclick="openIssueForm()"><span class="menu-icon">📤</span><span><div class="menu-name">භාණ්ඩ නිකුත් කිරීම</div><div class="menu-desc">සෙබළුන් වෙත භාණ්ඩ නිකුත් කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="openReturnForm()"><span class="menu-icon">📥</span><span><div class="menu-name">නැවත භාරගැනීම</div><div class="menu-desc">නිකුත් කළ භාණ්ඩ ආපසු භාරගැනීම</div></span></button>
       <button class="menu-card" type="button" onclick="openItemForm()"><span class="menu-icon">📦</span><span><div class="menu-name">භාණ්ඩ තොගය</div><div class="menu-desc">භාණ්ඩ ඇතුළත් කිරීම සහ තොග පරීක්ෂා කිරීම</div></span></button>
-      <button class="menu-card" type="button" onclick="showComingSoon('සෙබළ තොරතුරු')"><span class="menu-icon">👥</span><span><div class="menu-name">සෙබළ තොරතුරු</div><div class="menu-desc">සෙබළුන්ගේ තොරතුරු කළමනාකරණය</div></span></button>
+      <button class="menu-card" type="button" onclick="openSoldierDetails()"><span class="menu-icon">👥</span><span><div class="menu-name">සෙබළ තොරතුරු</div><div class="menu-desc">සෙබළුන් ඇතුළත් කිරීම සහ තොරතුරු කළමනාකරණය</div></span></button>
       <button class="menu-card" type="button" onclick="openIssueHistory()"><span class="menu-icon">📋</span><span><div class="menu-name">නිකුත් කිරීමේ ඉතිහාසය</div><div class="menu-desc">පෙර සිදුකළ නිකුත් කිරීම් පරීක්ෂා කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="openStockAdjustment()"><span class="menu-icon">🛠️</span><span><div class="menu-name">තොග සංශෝධනය</div><div class="menu-desc">තොග එකතු කිරීම, අඩු කිරීම සහ නිවැරදි කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="openOverdueItems()"><span class="menu-icon">⚠️</span><span><div class="menu-name">කල් ඉකුත් වූ භාණ්ඩ</div><div class="menu-desc">නියමිත කාලය ඉක්මවූ භාණ්ඩ</div></span></button>
     </div>
+<div id="soldierModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="soldierModalTitle">
+<div class="modal-card overdue-modal-card">
+<div class="modal-head"><div><h2 class="modal-title" id="soldierModalTitle">සෙබළ තොරතුරු</h2><div class="modal-subtitle">Employ Sheet එකේ ඇති සෙබළුන් සොයන්න, අලුතින් ඇතුළත් කරන්න හෝ Inactive කරන්න.</div></div><button class="close-btn" type="button" onclick="closeSoldierDetails()">×</button></div>
+<div class="lookup-row soldier-search-row"><div class="form-field"><label for="soldierSearch">Service Number / නම / නිලය</label><input id="soldierSearch" type="search" placeholder="සෙවීමට ඇතුළත් කරන්න"></div><div class="form-field"><label for="soldierStatusFilter">තත්ත්වය</label><select id="soldierStatusFilter"><option value="All">සියලු දෙනා</option><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div><button class="btn-primary soldier-search-button" type="button" onclick="loadSoldierList()">සොයන්න</button></div>
+<div class="soldier-toolbar"><div id="soldierCount" class="form-hint">සෙබළුන්ගේ තොරතුරු ලබාගනිමින්...</div><button class="btn-primary" type="button" onclick="toggleSoldierAddForm()">＋ අලුත් සෙබළෙකු ඇතුළත් කරන්න</button></div>
+<form id="soldierAddForm" class="hidden soldier-add-form" onsubmit="submitNewSoldier(event)">
+<h3 class="soldier-section-title">අලුත් සෙබළෙකුගේ තොරතුරු</h3><div class="item-form">
+<div class="form-field"><label for="soldierService">Service Number *</label><input id="soldierService" required maxlength="60"></div>
+<div class="form-field"><label for="soldierRank">නිලය / Rank *</label><input id="soldierRank" required maxlength="80"></div>
+<div class="form-field"><label for="soldierName">සම්පූර්ණ නම *</label><input id="soldierName" required maxlength="150"></div>
+<div class="form-field"><label for="soldierSection">අංශය / Section *</label><input id="soldierSection" required maxlength="120"></div>
+<div class="form-field"><label for="soldierWhatsapp">WhatsApp Number</label><input id="soldierWhatsapp" type="tel" inputmode="tel" maxlength="30" placeholder="07XXXXXXXX (අත්‍යවශ්‍ය නොවේ)"></div>
+<div class="form-field"><label for="soldierNotes">සටහන්</label><input id="soldierNotes" maxlength="500" placeholder="අමතර සටහන්"></div></div>
+<div class="form-hint">* අනිවාර්යයි. අලුත් සෙබළාගේ තත්ත්වය Active වේ.</div>
+<div class="form-actions"><button class="btn" type="button" onclick="toggleSoldierAddForm(false)">අවලංගු කරන්න</button><button class="btn-primary" id="saveSoldierButton" type="submit">සෙබළා සුරකින්න</button></div>
+</form>
+<div id="soldierListStatus" class="form-hint"></div><div id="soldierList" class="soldier-list-wrap"></div>
+<div class="form-actions"><button class="btn" type="button" onclick="closeSoldierDetails()">වසන්න</button></div>
+</div></div>
     <div id="itemModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
       <div class="modal-card">
         <div class="modal-head">
@@ -1062,6 +1084,55 @@ async function submitStockAdjustment(event) {
     button.disabled = false;
     button.textContent = "සංශෝධනය සුරකින්න";
   }
+}
+
+
+let soldierRecords=[];
+function openSoldierDetails(){document.getElementById("soldierModal").classList.remove("hidden");document.getElementById("soldierSearch").value="";document.getElementById("soldierStatusFilter").value="All";document.getElementById("soldierAddForm").classList.add("hidden");loadSoldierList();}
+function closeSoldierDetails(){document.getElementById("soldierModal").classList.add("hidden");}
+function toggleSoldierAddForm(show){const f=document.getElementById("soldierAddForm");if(show===false){f.reset();f.classList.add("hidden");return;}f.classList.toggle("hidden");if(!f.classList.contains("hidden"))document.getElementById("soldierService").focus();}
+async function loadSoldierList(){
+ const box=document.getElementById("soldierList"),status=document.getElementById("soldierListStatus"),button=document.querySelector(".soldier-search-button");
+ box.innerHTML='<div class="soldier-empty">තොරතුරු ලබාගනිමින්...</div>';status.textContent="";
+ if(button){button.disabled=true;button.textContent="සොයමින්...";}
+ try{
+  const result=await callBackend({action:"getEmployees",idToken:currentIdToken,search:document.getElementById("soldierSearch").value.trim(),status:document.getElementById("soldierStatusFilter").value});
+  if(!result||result.success!==true)throw new Error((result&&result.message)||"සෙබළුන්ගේ තොරතුරු ලබාගත නොහැක.");
+  soldierRecords=Array.isArray(result.data)?result.data:[];
+  document.getElementById("soldierCount").textContent="පෙන්වන සෙබළුන් ගණන: "+soldierRecords.length;
+  renderSoldierList();
+ }catch(error){box.textContent="";status.textContent="තොරතුරු ලබාගැනීම අසාර්ථකයි: "+error.message;}
+ finally{if(button){button.disabled=false;button.textContent="සොයන්න";}}
+}
+function renderSoldierList(){
+ const box=document.getElementById("soldierList");
+ if(!soldierRecords.length){box.innerHTML='<div class="soldier-empty">ගැළපෙන සෙබළ තොරතුරු හමු නොවීය.</div>';return;}
+ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const rows=soldierRecords.map((e,i)=>{const active=String(e.status).toLowerCase()==="active";return '<tr><td>'+esc(e.serviceNumber)+'</td><td>'+esc(e.rank)+'</td><td>'+esc(e.name)+'</td><td>'+esc(e.section)+'</td><td>'+esc(e.whatsappNumber||"—")+'</td><td><span class="soldier-status '+(active?"active":"inactive")+'">'+esc(e.status)+'</span></td><td>'+(active?'<button class="soldier-deactivate" type="button" data-soldier-index="'+i+'">Inactive කරන්න</button>':'—')+'</td></tr>';}).join("");
+ box.innerHTML='<table class="soldier-table"><thead><tr><th>Service Number</th><th>නිලය</th><th>නම</th><th>අංශය</th><th>WhatsApp</th><th>තත්ත්වය</th><th>ක්‍රියාව</th></tr></thead><tbody>'+rows+'</tbody></table>';
+ box.querySelectorAll("[data-soldier-index]").forEach(btn=>btn.addEventListener("click",()=>deactivateSoldier(Number(btn.dataset.soldierIndex))));
+}
+async function submitNewSoldier(event){
+ event.preventDefault();const button=document.getElementById("saveSoldierButton");
+ const employee={serviceNumber:document.getElementById("soldierService").value.trim(),rank:document.getElementById("soldierRank").value.trim(),name:document.getElementById("soldierName").value.trim(),section:document.getElementById("soldierSection").value.trim(),whatsappNumber:document.getElementById("soldierWhatsapp").value.trim(),notes:document.getElementById("soldierNotes").value.trim()};
+ button.disabled=true;button.textContent="සුරකිමින්...";
+ try{
+  const result=await callBackend({action:"addEmployee",idToken:currentIdToken,employee});
+  if(!result||result.success!==true)throw new Error((result&&result.message)||"සෙබළා සුරැකිය නොහැක.");
+  document.getElementById("soldierAddForm").reset();document.getElementById("soldierAddForm").classList.add("hidden");
+  document.getElementById("soldierSearch").value=employee.serviceNumber;document.getElementById("soldierStatusFilter").value="All";
+  await loadSoldierList();document.getElementById("soldierListStatus").textContent="නව සෙබළ තොරතුරු සාර්ථකව සුරැකිණි.";
+ }catch(error){document.getElementById("soldierListStatus").textContent="සුරැකීම අසාර්ථකයි: "+error.message;}
+ finally{button.disabled=false;button.textContent="සෙබළා සුරකින්න";}
+}
+async function deactivateSoldier(index){
+ const soldier=soldierRecords[index];if(!soldier)return;
+ if(!confirm("මෙම සෙබළාගේ වාර්තාව මකා නොදමා Inactive කරන්නද?\\n\\n"+soldier.serviceNumber+"\\n"+soldier.rank+" "+soldier.name+"\\n\\nපැරණි නිකුත් කිරීම් සහ ආපසු භාරදීම් ඉතිහාසය ආරක්ෂා වේ."))return;
+ try{
+  const result=await callBackend({action:"deactivateEmployee",idToken:currentIdToken,serviceNumber:soldier.serviceNumber});
+  if(!result||result.success!==true)throw new Error((result&&result.message)||"තත්ත්වය වෙනස් කළ නොහැක.");
+  await loadSoldierList();document.getElementById("soldierListStatus").textContent="සෙබළා Inactive ලෙස සලකුණු කරන ලදී. පැරණි ඉතිහාසය ආරක්ෂිතයි.";
+ }catch(error){document.getElementById("soldierListStatus").textContent="වෙනස් කිරීම අසාර්ථකයි: "+error.message;}
 }
 
 function showComingSoon(name) {
