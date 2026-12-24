@@ -60,6 +60,24 @@ main{width:min(1500px,100%);margin:auto;padding:clamp(20px,4vw,52px)}
 .status.error{border-color:#704044;color:#ffb0b0;background:#28171d}
 .status.success{border-color:#245344;color:#9be7cb;background:#10251f}
 footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,7,15,.78);backdrop-filter:blur(7px);z-index:20;display:grid;place-items:center;padding:18px}
+.modal-card{width:min(760px,100%);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#14243c,#0d1728);border:1px solid #395174;border-radius:22px;padding:clamp(20px,3vw,32px);box-shadow:0 24px 70px #0009}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:22px}
+.modal-title{font-size:25px;font-weight:800;color:var(--gold);margin:0 0 7px}
+.modal-subtitle{font-size:13px;color:var(--muted);line-height:1.7}
+.close-btn{width:40px;height:40px;border-radius:11px;border:1px solid var(--line);background:#1a2a44;color:var(--text);font-size:22px;cursor:pointer}
+.item-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.form-field{display:flex;flex-direction:column;gap:8px}
+.form-field.full{grid-column:1/-1}
+.form-field label{font-size:13px;color:#cbd7e8;font-weight:700}
+.form-field input,.form-field textarea{width:100%;padding:13px 14px;border:1px solid #344b6d;border-radius:11px;background:#091426;color:var(--text);font:inherit;outline:none}
+.form-field input:focus,.form-field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4c8dff22}
+.form-field textarea{min-height:82px;resize:vertical}
+.form-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:22px}
+.btn-primary{border:1px solid #d7a944;background:linear-gradient(135deg,#f2c45e,#c99436);color:#151b26;padding:12px 20px;border-radius:11px;font-weight:800;cursor:pointer}
+.btn-primary:disabled{opacity:.55;cursor:wait}
+.form-hint{font-size:12px;color:var(--muted);line-height:1.6;margin-top:14px}
+@media(max-width:620px){.item-form{grid-template-columns:1fr}.form-field.full{grid-column:auto}.modal-card{padding:19px}.modal-title{font-size:21px}.form-actions{flex-direction:column-reverse}.form-actions button{width:100%}}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.topbar{padding:13px 16px}.brand-mark{width:42px;height:42px}.brand-name{font-size:18px}.brand-sub{font-size:10px}.user-label{display:none}main{padding:22px 16px}.welcome-row{display:block}.live-pill{margin-top:15px}.stats{gap:11px}.stat{padding:17px;min-height:150px;border-radius:16px}.stat-icon{width:40px;height:40px;font-size:20px}.stat-number{font-size:29px;margin-top:17px}.stat-label{font-size:12px}.menu{grid-template-columns:1fr;gap:12px}.menu-card{min-height:112px;padding:18px}.section-head{margin-top:32px}.section-title{font-size:19px}}
 </style>
@@ -107,10 +125,31 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
     <div class="menu">
       <button class="menu-card" type="button" onclick="showComingSoon('භාණ්ඩ නිකුත් කිරීම')"><span class="menu-icon">📤</span><span><div class="menu-name">භාණ්ඩ නිකුත් කිරීම</div><div class="menu-desc">සෙබළුන් වෙත භාණ්ඩ නිකුත් කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="showComingSoon('නැවත භාරගැනීම')"><span class="menu-icon">📥</span><span><div class="menu-name">නැවත භාරගැනීම</div><div class="menu-desc">නිකුත් කළ භාණ්ඩ ආපසු භාරගැනීම</div></span></button>
-      <button class="menu-card" type="button" onclick="showComingSoon('භාණ්ඩ තොගය')"><span class="menu-icon">📦</span><span><div class="menu-name">භාණ්ඩ තොගය</div><div class="menu-desc">භාණ්ඩ තොග පරීක්ෂා කිරීම හා එකතු කිරීම</div></span></button>
+      <button class="menu-card" type="button" onclick="openItemForm()"><span class="menu-icon">📦</span><span><div class="menu-name">භාණ්ඩ තොගය</div><div class="menu-desc">භාණ්ඩ ඇතුළත් කිරීම සහ තොග පරීක්ෂා කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="showComingSoon('සෙබළ තොරතුරු')"><span class="menu-icon">👥</span><span><div class="menu-name">සෙබළ තොරතුරු</div><div class="menu-desc">සෙබළුන්ගේ තොරතුරු කළමනාකරණය</div></span></button>
       <button class="menu-card" type="button" onclick="showComingSoon('නිකුත් කිරීමේ ඉතිහාසය')"><span class="menu-icon">📋</span><span><div class="menu-name">නිකුත් කිරීමේ ඉතිහාසය</div><div class="menu-desc">පෙර සිදුකළ නිකුත් කිරීම් පරීක්ෂා කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="showComingSoon('කල් ඉකුත් වූ භාණ්ඩ')"><span class="menu-icon">⚠️</span><span><div class="menu-name">කල් ඉකුත් වූ භාණ්ඩ</div><div class="menu-desc">නියමිත කාලය ඉක්මවූ භාණ්ඩ</div></span></button>
+    </div>
+    <div id="itemModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div><h2 class="modal-title" id="itemModalTitle">නව භාණ්ඩයක් ඇතුළත් කිරීම</h2><div class="modal-subtitle">භාණ්ඩයේ තොරතුරු ඇතුළත් කරන්න. Item ID එක පද්ධතියෙන් ස්වයංක්‍රීයව සකස් වේ.</div></div>
+          <button class="close-btn" type="button" onclick="closeItemForm()" aria-label="Close">×</button>
+        </div>
+        <form id="itemForm" onsubmit="submitNewItem(event)">
+          <div class="item-form">
+            <div class="form-field"><label for="itemName">භාණ්ඩයේ නම *</label><input id="itemName" name="itemName" required maxlength="120" placeholder="භාණ්ඩයේ නම"></div>
+            <div class="form-field"><label for="itemCategory">වර්ගය / Category *</label><input id="itemCategory" name="category" required maxlength="80" placeholder="උදා: Tools, Equipment"></div>
+            <div class="form-field"><label for="itemUnit">ඒකකය / Unit *</label><input id="itemUnit" name="unit" required maxlength="40" placeholder="උදා: Nos, Set, Pair"></div>
+            <div class="form-field"><label for="openingStock">ආරම්භක තොගය *</label><input id="openingStock" name="openingStock" type="number" min="0" step="any" value="0" required></div>
+            <div class="form-field"><label for="minimumStock">අවම තොග මට්ටම *</label><input id="minimumStock" name="minimumStock" type="number" min="0" step="any" value="0" required></div>
+            <div class="form-field"><label for="itemLocation">ගබඩා ස්ථානය</label><input id="itemLocation" name="location" maxlength="120" placeholder="ස්ථානය (අත්‍යවශ්‍ය නොවේ)"></div>
+            <div class="form-field full"><label for="itemNotes">සටහන්</label><textarea id="itemNotes" name="notes" maxlength="500" placeholder="අමතර සටහන් (අත්‍යවශ්‍ය නොවේ)"></textarea></div>
+          </div>
+          <div class="form-hint">* ලකුණ ඇති තොරතුරු අනිවාර්යයි. එකම නම ඇති භාණ්ඩයක් නැවත ඇතුළත් කළ නොහැක.</div>
+          <div class="form-actions"><button class="btn" type="button" onclick="closeItemForm()">අවලංගු කරන්න</button><button class="btn-primary" id="saveItemButton" type="submit">භාණ්ඩය සුරකින්න</button></div>
+        </form>
+      </div>
     </div>
     <div id="appStatus" class="status">Dashboard දත්ත ලබාගනිමින්...</div>
   </section>
@@ -195,6 +234,58 @@ function renderDashboard(data) {
   document.getElementById("currentStock").textContent = Number(data.currentStock || 0).toLocaleString();
   document.getElementById("soldiersIssued").textContent = Number(data.soldiersIssued || 0).toLocaleString();
   document.getElementById("overdueItems").textContent = Number(data.overdueItems || 0).toLocaleString();
+}
+
+function openItemForm() {
+  document.getElementById("itemForm").reset();
+  document.getElementById("openingStock").value = "0";
+  document.getElementById("minimumStock").value = "0";
+  document.getElementById("itemModal").classList.remove("hidden");
+  document.getElementById("itemName").focus();
+}
+
+function closeItemForm() {
+  document.getElementById("itemModal").classList.add("hidden");
+}
+
+async function submitNewItem(event) {
+  event.preventDefault();
+  const form = document.getElementById("itemForm");
+  const button = document.getElementById("saveItemButton");
+  const item = {
+    itemName: form.elements.itemName.value.trim(),
+    category: form.elements.category.value.trim(),
+    unit: form.elements.unit.value.trim(),
+    openingStock: form.elements.openingStock.value,
+    minimumStock: form.elements.minimumStock.value,
+    location: form.elements.location.value.trim(),
+    notes: form.elements.notes.value.trim()
+  };
+  if (!item.itemName || !item.category || !item.unit) {
+    setStatus("අනිවාර්ය තොරතුරු සියල්ල ඇතුළත් කරන්න.", "error");
+    return;
+  }
+  if (Number(item.openingStock) < 0 || Number(item.minimumStock) < 0 ||
+      !Number.isFinite(Number(item.openingStock)) || !Number.isFinite(Number(item.minimumStock))) {
+    setStatus("තොග ප්‍රමාණයන් නිවැරදිව ඇතුළත් කරන්න.", "error");
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "සුරකිමින්...";
+  setStatus("නව භාණ්ඩය Google Sheets වෙත සුරකිමින්...", "");
+  try {
+    const result = await callBackend({ action: "addNewItem", idToken: currentIdToken, item });
+    if (!result || result.success !== true) throw new Error((result && result.message) || "භාණ්ඩය සුරැකීමට නොහැකි විය.");
+    closeItemForm();
+    setStatus("භාණ්ඩය සාර්ථකව සුරකින ලදී: " + (result.data.itemName || item.itemName) + " | Item ID: " + (result.data.itemId || ""), "success");
+    const dashboard = await callBackend({ action: "dashboard", idToken: currentIdToken });
+    if (dashboard && dashboard.success === true) renderDashboard(dashboard.data || {});
+  } catch (error) {
+    setStatus("භාණ්ඩය සුරැකීම අසාර්ථකයි: " + error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "භාණ්ඩය සුරකින්න";
+  }
 }
 
 function showComingSoon(name) {
