@@ -157,6 +157,7 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
       <button class="menu-card" type="button" onclick="openItemForm()"><span class="menu-icon">📦</span><span><div class="menu-name">භාණ්ඩ තොගය</div><div class="menu-desc">භාණ්ඩ ඇතුළත් කිරීම සහ තොග පරීක්ෂා කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="showComingSoon('සෙබළ තොරතුරු')"><span class="menu-icon">👥</span><span><div class="menu-name">සෙබළ තොරතුරු</div><div class="menu-desc">සෙබළුන්ගේ තොරතුරු කළමනාකරණය</div></span></button>
       <button class="menu-card" type="button" onclick="openIssueHistory()"><span class="menu-icon">📋</span><span><div class="menu-name">නිකුත් කිරීමේ ඉතිහාසය</div><div class="menu-desc">පෙර සිදුකළ නිකුත් කිරීම් පරීක්ෂා කිරීම</div></span></button>
+      <button class="menu-card" type="button" onclick="openStockAdjustment()"><span class="menu-icon">🛠️</span><span><div class="menu-name">තොග සංශෝධනය</div><div class="menu-desc">තොග එකතු කිරීම, අඩු කිරීම සහ නිවැරදි කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="openOverdueItems()"><span class="menu-icon">⚠️</span><span><div class="menu-name">කල් ඉකුත් වූ භාණ්ඩ</div><div class="menu-desc">නියමිත කාලය ඉක්මවූ භාණ්ඩ</div></span></button>
     </div>
     <div id="itemModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
@@ -276,6 +277,37 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
         <div id="historySummary" class="form-hint hidden"></div>
         <div id="historyContent" class="overdue-loading">සෙබළාගේ සේවා අංකය ඇතුළත් කර සොයන්න.</div>
         <div class="form-actions"><button class="btn" type="button" onclick="searchIssueHistory()">නැවත පරීක්ෂා කරන්න</button><button class="btn-primary" type="button" onclick="closeIssueHistory()">වසන්න</button></div>
+      </div>
+    </div>
+    <div id="adjustmentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="adjustmentModalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div><h2 class="modal-title" id="adjustmentModalTitle">තොග සංශෝධනය</h2><div class="modal-subtitle">භාණ්ඩ තොගයට එකතු කිරීම, අඩු කිරීම හෝ භෞතික තොගය නිවැරදි කිරීම.</div></div>
+          <button class="close-btn" type="button" onclick="closeStockAdjustment()" aria-label="Close">×</button>
+        </div>
+        <form id="adjustmentForm" onsubmit="submitStockAdjustment(event)">
+          <div class="item-form">
+            <div class="form-field full">
+              <label for="adjustmentItem">භාණ්ඩය තෝරන්න *</label>
+              <select id="adjustmentItem" required onchange="updateAdjustmentStock()"><option value="">භාණ්ඩ තෝරන්න...</option></select>
+            </div>
+            <div class="form-field full"><div id="adjustmentCurrentStock" class="issue-info">භාණ්ඩයක් තෝරාගත් විට දැනට ඇති Stock ප්‍රමාණය පෙන්වයි.</div></div>
+            <div class="form-field">
+              <label for="adjustmentType">සංශෝධන වර්ගය *</label>
+              <select id="adjustmentType" required onchange="updateAdjustmentQuantityHint()">
+                <option value="Stock Add">Stock Add – තොගයට එකතු කිරීම</option>
+                <option value="Stock Reduce">Stock Reduce – තොගයෙන් අඩු කිරීම</option>
+                <option value="Stock Correction">Stock Correction – නිවැරදි තොග ප්‍රමාණය</option>
+              </select>
+            </div>
+            <div class="form-field"><label for="adjustmentQuantity" id="adjustmentQuantityLabel">එකතු කරන ප්‍රමාණය *</label><input id="adjustmentQuantity" type="number" min="0.01" step="any" required placeholder="ප්‍රමාණය"></div>
+            <div class="form-field full"><label for="adjustmentReason">සංශෝධනයට හේතුව *</label><input id="adjustmentReason" required maxlength="250" placeholder="උදා: අලුතින් ලැබුණු තොගය / හානි වූ භාණ්ඩ"></div>
+            <div class="form-field full"><label for="adjustmentNotes">සටහන්</label><textarea id="adjustmentNotes" maxlength="500" placeholder="අමතර සටහන් (අත්‍යවශ්‍ය නොවේ)"></textarea></div>
+          </div>
+          <div class="form-hint" id="adjustmentQuantityHint">Stock Add: දැනට ඇති තොගයට ඇතුළත් කරන ප්‍රමාණය එකතු වේ.</div>
+          <div class="form-hint">සෑම සංශෝධනයක්ම දිනය, හේතුව සහ සටහන් සමඟ Stock Adjustment Sheet එකේ වෙනම වාර්තාවක් ලෙස සුරැකේ. ඔබගේ Google ගිණුම Recorded By ලෙස සටහන් වේ.</div>
+          <div class="form-actions"><button class="btn" type="button" onclick="closeStockAdjustment()">අවලංගු කරන්න</button><button class="btn-primary" id="saveAdjustmentButton" type="submit">සංශෝධනය සුරකින්න</button></div>
+        </form>
       </div>
     </div>
     <div id="appStatus" class="status">Dashboard දත්ත ලබාගනිමින්...</div>
@@ -938,6 +970,98 @@ async function submitStockReturn(event) {
     if (dashboard && dashboard.success === true) renderDashboard(dashboard.data || {});
   } catch (error) { setStatus("නැවත භාරගැනීම අසාර්ථකයි: " + error.message, "error"); }
   finally { button.disabled = false; button.textContent = "භාරගැනීම සුරකින්න"; }
+}
+
+let adjustmentItems = [];
+
+function openStockAdjustment() {
+  document.getElementById("adjustmentForm").reset();
+  document.getElementById("adjustmentItem").innerHTML = '<option value="">භාණ්ඩ තෝරන්න...</option>';
+  document.getElementById("adjustmentCurrentStock").textContent = "භාණ්ඩයක් තෝරාගත් විට දැනට ඇති Stock ප්‍රමාණය පෙන්වයි.";
+  document.getElementById("adjustmentModal").classList.remove("hidden");
+  updateAdjustmentQuantityHint();
+  loadAdjustmentItems();
+}
+
+function closeStockAdjustment() {
+  document.getElementById("adjustmentModal").classList.add("hidden");
+}
+
+async function loadAdjustmentItems() {
+  const select = document.getElementById("adjustmentItem");
+  select.disabled = true;
+  try {
+    const result = await callBackend({action:"getAdjustmentItems", idToken:currentIdToken});
+    if (!result || result.success !== true) throw new Error((result && result.message) || "භාණ්ඩ ලබාගත නොහැක.");
+    adjustmentItems = Array.isArray(result.data) ? result.data : [];
+    select.innerHTML = '<option value="">භාණ්ඩ තෝරන්න...</option>';
+    adjustmentItems.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.itemId;
+      option.textContent = item.itemName + " (" + item.currentStock + " " + item.unit + ")";
+      select.appendChild(option);
+    });
+    if (!adjustmentItems.length) select.innerHTML = '<option value="">සක්‍රීය භාණ්ඩ නොමැත</option>';
+  } catch (error) {
+    document.getElementById("adjustmentCurrentStock").textContent = "භාණ්ඩ ලබාගැනීම අසාර්ථකයි: " + error.message;
+  } finally {
+    select.disabled = false;
+  }
+}
+
+function updateAdjustmentStock() {
+  const item = adjustmentItems.find(x => x.itemId === document.getElementById("adjustmentItem").value);
+  const box = document.getElementById("adjustmentCurrentStock");
+  box.textContent = item ? "දැනට Stock: " + item.currentStock + " " + item.unit : "භාණ්ඩයක් තෝරන්න.";
+}
+
+function updateAdjustmentQuantityHint() {
+  const type = document.getElementById("adjustmentType").value;
+  const label = document.getElementById("adjustmentQuantityLabel");
+  const input = document.getElementById("adjustmentQuantity");
+  const hint = document.getElementById("adjustmentQuantityHint");
+  if (type === "Stock Add") {
+    label.textContent = "එකතු කරන ප්‍රමාණය *"; input.min = "0.01";
+    hint.textContent = "Stock Add: ඇතුළත් කරන ප්‍රමාණය දැනට ඇති තොගයට එකතු වේ.";
+  } else if (type === "Stock Reduce") {
+    label.textContent = "අඩු කරන ප්‍රමාණය *"; input.min = "0.01";
+    hint.textContent = "Stock Reduce: ඇතුළත් කරන ප්‍රමාණය දැනට ඇති තොගයෙන් අඩු වේ. පවතින තොගයට වඩා වැඩි ප්‍රමාණයක් අඩු කළ නොහැක.";
+  } else {
+    label.textContent = "භෞතිකව ගණන් කළ නිවැරදි තොගය *"; input.min = "0";
+    hint.textContent = "Stock Correction: මෙහි ඇතුළත් කරන්නෙ අලුතින් එකතු කරන ප්‍රමාණය නොව, ගබඩාවේ ඇත්තටම තිබෙන මුළු ප්‍රමාණයයි.";
+  }
+}
+
+async function submitStockAdjustment(event) {
+  event.preventDefault();
+  const button = document.getElementById("saveAdjustmentButton");
+  const adjustment = {
+    itemId: document.getElementById("adjustmentItem").value,
+    adjustmentType: document.getElementById("adjustmentType").value,
+    quantity: document.getElementById("adjustmentQuantity").value,
+    reason: document.getElementById("adjustmentReason").value.trim(),
+    notes: document.getElementById("adjustmentNotes").value.trim()
+  };
+  if (!adjustment.itemId || !adjustment.reason || !Number.isFinite(Number(adjustment.quantity)) || Number(adjustment.quantity) < 0 ||
+      (adjustment.adjustmentType !== "Stock Correction" && Number(adjustment.quantity) <= 0)) {
+    alert("අනිවාර්ය තොරතුරු නිවැරදිව ඇතුළත් කරන්න.");
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "සුරකිමින්...";
+  try {
+    const result = await callBackend({action:"createStockAdjustment", idToken:currentIdToken, adjustment});
+    if (!result || result.success !== true) throw new Error((result && result.message) || "සංශෝධනය සුරැකිය නොහැක.");
+    closeStockAdjustment();
+    setStatus(result.itemName + " සඳහා Stock " + result.previousStock + " සිට " + result.currentStock + " දක්වා යාවත්කාලීන කළා. Adjustment ID: " + result.adjustmentId, "success");
+    const dashboard = await callBackend({action:"dashboard", idToken:currentIdToken});
+    if (dashboard && dashboard.success === true) renderDashboard(dashboard.data || {});
+  } catch (error) {
+    alert("තොග සංශෝධනය අසාර්ථකයි: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "සංශෝධනය සුරකින්න";
+  }
 }
 
 function showComingSoon(name) {
