@@ -103,6 +103,7 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
 .overdue-days{display:inline-block;padding:7px 10px;border:1px solid #704044;border-radius:9px;background:#28171d;color:#ffb0b0;font-weight:800;white-space:nowrap}
 .overdue-empty{padding:35px 22px;text-align:center;border:1px solid #245344;border-radius:14px;background:#10251f;color:#9be7cb;font-size:18px;line-height:1.8}
 .overdue-loading{padding:30px;text-align:center;color:var(--muted);font-size:17px}
+.return-item-list{display:grid;gap:12px;margin:18px 0}.return-item{display:flex;justify-content:space-between;align-items:center;gap:15px;width:100%;padding:17px 19px;border:1px solid #344b6d;border-radius:13px;background:#0b1729;color:var(--text);text-align:left;cursor:pointer}.return-item.selected,.return-item:hover{border-color:var(--gold);background:#172943}.return-item strong{display:block;color:var(--gold);font-size:17px;margin-bottom:6px}.return-item small{color:var(--muted);font-size:14px}.return-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}.return-fields select{width:100%;padding:18px 20px;border:1px solid #344b6d;border-radius:14px;background:#091426;color:var(--text);font:inherit;font-size:17px;min-height:64px}.return-selected{padding:16px 18px;border:1px solid var(--line);border-radius:13px;background:#0b1729;color:var(--muted);font-size:16px;line-height:1.8;margin-top:16px}@media(max-width:620px){.return-fields{grid-template-columns:1fr}.return-item{align-items:flex-start;flex-direction:column}}
 @media(max-width:620px){.overdue-summary{align-items:flex-start;flex-direction:column;font-size:15px}.overdue-table th,.overdue-table td{padding:12px 10px}}
 
 @media(max-width:620px){.item-form{grid-template-columns:1fr}.form-field.full{grid-column:auto}.modal-card{padding:19px}.modal-title{font-size:21px}.form-actions{flex-direction:column-reverse}.form-actions button{width:100%}}
@@ -152,7 +153,7 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
     <div class="section-head"><div class="section-title">ප්‍රධාන මෙනුව</div><div class="section-caption">MAIN MENU</div></div>
     <div class="menu">
       <button class="menu-card" type="button" onclick="openIssueForm()"><span class="menu-icon">📤</span><span><div class="menu-name">භාණ්ඩ නිකුත් කිරීම</div><div class="menu-desc">සෙබළුන් වෙත භාණ්ඩ නිකුත් කිරීම</div></span></button>
-      <button class="menu-card" type="button" onclick="showComingSoon('නැවත භාරගැනීම')"><span class="menu-icon">📥</span><span><div class="menu-name">නැවත භාරගැනීම</div><div class="menu-desc">නිකුත් කළ භාණ්ඩ ආපසු භාරගැනීම</div></span></button>
+      <button class="menu-card" type="button" onclick="openReturnForm()"><span class="menu-icon">📥</span><span><div class="menu-name">නැවත භාරගැනීම</div><div class="menu-desc">නිකුත් කළ භාණ්ඩ ආපසු භාරගැනීම</div></span></button>
       <button class="menu-card" type="button" onclick="openItemForm()"><span class="menu-icon">📦</span><span><div class="menu-name">භාණ්ඩ තොගය</div><div class="menu-desc">භාණ්ඩ ඇතුළත් කිරීම සහ තොග පරීක්ෂා කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="showComingSoon('සෙබළ තොරතුරු')"><span class="menu-icon">👥</span><span><div class="menu-name">සෙබළ තොරතුරු</div><div class="menu-desc">සෙබළුන්ගේ තොරතුරු කළමනාකරණය</div></span></button>
       <button class="menu-card" type="button" onclick="showComingSoon('නිකුත් කිරීමේ ඉතිහාසය')"><span class="menu-icon">📋</span><span><div class="menu-name">නිකුත් කිරීමේ ඉතිහාසය</div><div class="menu-desc">පෙර සිදුකළ නිකුත් කිරීම් පරීක්ෂා කිරීම</div></span></button>
@@ -228,6 +229,25 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
           </div>
           <div class="form-hint">නිකුත් කළ දිනයේ සිට දින 14කින් ආපසු භාරදිය යුතුය. තොගය සාර්ථකව පරීක්ෂා කළ පසු පමණක් නිකුත් කිරීම සුරැකේ.</div>
           <div class="issue-submit-row"><button class="btn" type="button" onclick="closeIssueForm()">අවලංගු කරන්න</button><button class="btn-primary" id="submitIssueButton" type="submit">භාණ්ඩ නිකුත් කිරීම තහවුරු කරන්න</button></div>
+        </form>
+      </div>
+    </div>
+    <div id="returnModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="returnModalTitle">
+      <div class="modal-card overdue-modal-card">
+        <div class="modal-head"><div><h2 class="modal-title" id="returnModalTitle">නැවත භාරගැනීම</h2><div class="modal-subtitle">සෙබළාගේ සේවා අංකය සොයා ඔහුට නිකුත් කර ඇති ඉතිරි භාණ්ඩ තෝරන්න.</div></div><button class="close-btn" type="button" onclick="closeReturnForm()" aria-label="Close">×</button></div>
+        <div class="form-field"><label for="returnServiceNumber">සෙබළාගේ Service Number *</label><div class="lookup-row"><input id="returnServiceNumber" placeholder="උදා: 100766"><button class="lookup-btn" id="lookupReturnButton" type="button" onclick="lookupReturnItems()">සොයන්න</button></div></div>
+        <div id="returnEmployeeInfo" class="issue-info hidden"></div>
+        <div id="returnItemList" class="return-item-list"></div>
+        <div id="returnSelectedInfo" class="return-selected hidden"></div>
+        <form id="returnForm" class="hidden" onsubmit="submitStockReturn(event)">
+          <div class="return-fields">
+            <div class="form-field"><label for="returnQuantity">භාරගන්නා ප්‍රමාණය *</label><input id="returnQuantity" type="number" min="0.01" step="any" required></div>
+            <div class="form-field"><label for="returnCondition">භාණ්ඩයේ තත්ත්වය *</label><select id="returnCondition" required><option value="Good">Good – හොඳ තත්ත්වයේ</option><option value="Damaged">Damaged – හානි වී ඇත</option><option value="Lost">Lost – නැතිවී ඇත (Loss Record)</option></select></div>
+            <div class="form-field full"><label for="returnReceivedBy">භාරගත් නිලධාරියා *</label><input id="returnReceivedBy" required maxlength="120"></div>
+            <div class="form-field full"><label for="returnNotes">සටහන්</label><textarea id="returnNotes" maxlength="500" placeholder="අමතර සටහන් (අත්‍යවශ්‍ය නොවේ)"></textarea></div>
+          </div>
+          <div class="form-hint">Good පමණක් භාවිත කළ හැකි Stock එකට එකතු වේ. Damaged සහ Lost Stock එකට එකතු නොවේ. Lost ලෙස සටහන් කළ ප්‍රමාණය ද ඉතිරි වගකීමෙන් නිදහස් වේ.</div>
+          <div class="form-actions"><button class="btn" type="button" onclick="clearReturnSelection()">අවලංගු කරන්න</button><button class="btn-primary" id="submitReturnButton" type="submit">භාරගැනීම සුරකින්න</button></div>
         </form>
       </div>
     </div>
@@ -718,6 +738,89 @@ async function submitStockIssue(event) {
     button.disabled = false;
     button.textContent = "භාණ්ඩ නිකුත් කිරීම තහවුරු කරන්න";
   }
+}
+
+let returnEmployee = null;
+let returnItems = [];
+let selectedReturnItem = null;
+
+function openReturnForm() {
+  document.getElementById("returnForm").reset();
+  document.getElementById("returnServiceNumber").value = "";
+  document.getElementById("returnReceivedBy").value = document.getElementById("userEmail").textContent || "";
+  document.getElementById("returnEmployeeInfo").classList.add("hidden");
+  document.getElementById("returnSelectedInfo").classList.add("hidden");
+  document.getElementById("returnForm").classList.add("hidden");
+  document.getElementById("returnItemList").innerHTML = "";
+  returnEmployee = null; returnItems = []; selectedReturnItem = null;
+  document.getElementById("returnModal").classList.remove("hidden");
+  document.getElementById("returnServiceNumber").focus();
+}
+function closeReturnForm() { document.getElementById("returnModal").classList.add("hidden"); }
+function clearReturnSelection() {
+  selectedReturnItem = null;
+  document.getElementById("returnSelectedInfo").classList.add("hidden");
+  document.getElementById("returnForm").classList.add("hidden");
+}
+async function lookupReturnItems() {
+  const serviceNumber = document.getElementById("returnServiceNumber").value.trim();
+  const button = document.getElementById("lookupReturnButton");
+  if (!serviceNumber) { setStatus("Service Number එක ඇතුළත් කරන්න.", "error"); return; }
+  button.disabled = true; button.textContent = "සොයමින්...";
+  document.getElementById("returnItemList").textContent = "නිකුත් කළ ඉතිරි භාණ්ඩ සොයමින්...";
+  try {
+    const result = await callBackend({action:"getOutstandingIssuedItems",idToken:currentIdToken,serviceNumber});
+    if (!result || result.success !== true) throw new Error((result && result.message) || "දත්ත ලබාගත නොහැක.");
+    returnEmployee = result.data.employee;
+    returnItems = Array.isArray(result.data.items) ? result.data.items : [];
+    const info = document.getElementById("returnEmployeeInfo");
+    info.textContent = "සේවා අංකය: " + returnEmployee.serviceNumber + " | නිලය: " + returnEmployee.rank + " | නම: " + returnEmployee.name;
+    info.classList.remove("hidden");
+    renderReturnItems();
+  } catch (error) {
+    returnEmployee = null; returnItems = [];
+    document.getElementById("returnItemList").textContent = "සෙවීම අසාර්ථකයි: " + error.message;
+  } finally { button.disabled = false; button.textContent = "සොයන්න"; }
+}
+function renderReturnItems() {
+  const box = document.getElementById("returnItemList"); box.innerHTML = "";
+  if (!returnItems.length) { box.textContent = "මෙම සෙබළාට ආපසු භාරදීමට ඉතිරි භාණ්ඩ නැත."; return; }
+  const heading = document.createElement("div"); heading.className = "form-hint"; heading.textContent = "ආපසු භාරගන්නා භාණ්ඩය තෝරන්න:"; box.appendChild(heading);
+  returnItems.forEach(item => {
+    const button = document.createElement("button"); button.type = "button"; button.className = "return-item";
+    const left = document.createElement("span"); const name = document.createElement("strong"); name.textContent = item.itemName;
+    const meta = document.createElement("small"); meta.textContent = "නිකුත් කළ: " + item.issuedQuantity + " | දැනට භාරදුන්: " + item.returnedQuantity + " | ඉතිරි: " + item.outstandingQuantity + " | Due: " + (item.dueDate || "—");
+    left.append(name,meta); const choose = document.createElement("span"); choose.textContent = "තෝරන්න ›"; button.append(left,choose);
+    button.addEventListener("click",() => selectReturnItem(item,button)); box.appendChild(button);
+  });
+}
+function selectReturnItem(item, button) {
+  selectedReturnItem = item;
+  document.querySelectorAll("#returnItemList .return-item").forEach(el => el.classList.remove("selected"));
+  button.classList.add("selected");
+  const info = document.getElementById("returnSelectedInfo");
+  info.textContent = "තෝරාගත් භාණ්ඩය: " + item.itemName + " | ඉතිරි ප්‍රමාණය: " + item.outstandingQuantity;
+  info.classList.remove("hidden");
+  const qty = document.getElementById("returnQuantity"); qty.max = item.outstandingQuantity; qty.value = item.outstandingQuantity;
+  document.getElementById("returnForm").classList.remove("hidden");
+}
+async function submitStockReturn(event) {
+  event.preventDefault();
+  if (!returnEmployee || !selectedReturnItem) { setStatus("සෙබළා සහ භාණ්ඩය තෝරන්න.", "error"); return; }
+  const quantity = Number(document.getElementById("returnQuantity").value);
+  if (!Number.isFinite(quantity) || quantity <= 0 || quantity > Number(selectedReturnItem.outstandingQuantity)) { setStatus("ඉතිරි ප්‍රමාණයට නොවැඩි නිවැරදි ප්‍රමාණයක් ඇතුළත් කරන්න.", "error"); return; }
+  const button = document.getElementById("submitReturnButton"); button.disabled = true; button.textContent = "සුරකිමින්...";
+  try {
+    const returnEntry = {serviceNumber:returnEmployee.serviceNumber,issueItemId:selectedReturnItem.issueItemId,quantity,condition:document.getElementById("returnCondition").value,notes:document.getElementById("returnNotes").value.trim()};
+    const result = await callBackend({action:"createStockReturn",idToken:currentIdToken,returnEntry});
+    if (!result || result.success !== true) throw new Error((result && result.message) || "භාරගැනීම සුරැකීමට නොහැකි විය.");
+    closeReturnForm();
+    const stockMsg = Number(result.data.stockAdded) > 0 ? " | Stock එකට එකතු කළා: " + result.data.stockAdded : " | භාවිත කළ හැකි Stock එකට එකතු කළේ නැහැ";
+    setStatus("නැවත භාරගැනීම සාර්ථකයි. Return ID: " + result.data.returnId + " | " + result.data.itemName + " | " + result.data.condition + stockMsg, "success");
+    const dashboard = await callBackend({action:"dashboard",idToken:currentIdToken});
+    if (dashboard && dashboard.success === true) renderDashboard(dashboard.data || {});
+  } catch (error) { setStatus("නැවත භාරගැනීම අසාර්ථකයි: " + error.message, "error"); }
+  finally { button.disabled = false; button.textContent = "භාරගැනීම සුරකින්න"; }
 }
 
 function showComingSoon(name) {
