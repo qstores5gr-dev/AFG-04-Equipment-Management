@@ -88,6 +88,11 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
 .issue-remove{border:1px solid #704044;background:#28171d;color:#ffb0b0;padding:7px 11px;border-radius:9px;cursor:pointer}
 .issue-submit-row{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}
 .issue-small-note{font-size:14px;color:var(--muted);line-height:1.7;margin-top:8px}
+.item-results{display:grid;gap:10px;margin-top:13px}
+.item-choice{display:flex;justify-content:space-between;align-items:center;gap:15px;width:100%;padding:16px 18px;border:1px solid #344b6d;border-radius:13px;background:#0b1729;color:var(--text);text-align:left;cursor:pointer}
+.item-choice:hover{border-color:var(--gold);background:#172943}
+.item-choice strong{display:block;color:var(--gold);font-size:16px;margin-bottom:5px}
+.item-choice small{color:var(--muted);font-size:13px}
 @media(max-width:620px){.item-form{grid-template-columns:1fr}.form-field.full{grid-column:auto}.modal-card{padding:19px}.modal-title{font-size:21px}.form-actions{flex-direction:column-reverse}.form-actions button{width:100%}}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.topbar{padding:13px 16px}.brand-mark{width:42px;height:42px}.brand-name{font-size:18px}.brand-sub{font-size:10px}.user-label{display:none}main{padding:22px 16px}.welcome-row{display:block}.live-pill{margin-top:15px}.stats{gap:11px}.stat{padding:17px;min-height:150px;border-radius:16px}.stat-icon{width:40px;height:40px;font-size:20px}.stat-number{font-size:29px;margin-top:17px}.stat-label{font-size:12px}.menu{grid-template-columns:1fr;gap:12px}.menu-card{min-height:112px;padding:18px}.section-head{margin-top:32px}.section-title{font-size:19px}}
@@ -176,8 +181,9 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
               <div id="issueEmployeeInfo" class="issue-info hidden"></div>
             </div>
             <div class="form-field full">
-              <label for="issueItemId">භාණ්ඩයේ Item ID *</label>
-              <div class="lookup-row"><input id="issueItemId" placeholder="භාණ්ඩයේ Item ID එක ඇතුළත් කරන්න"><button class="lookup-btn" type="button" id="lookupItemButton" onclick="lookupIssueItem()">තොගය බලන්න</button></div>
+              <label for="issueItemId">භාණ්ඩයේ නම හෝ Item ID *</label>
+              <div class="lookup-row"><input id="issueItemId" placeholder="භාණ්ඩයේ නම හෝ නමේ කොටසක් ටයිප් කරන්න"><button class="lookup-btn" type="button" id="lookupItemButton" onclick="lookupIssueItem()">භාණ්ඩය සොයන්න</button></div>
+              <div id="issueItemResults" class="item-results hidden"></div>
               <div id="issueItemInfo" class="issue-info hidden"></div>
             </div>
             <div class="form-field">
@@ -353,6 +359,7 @@ function openIssueForm() {
   issueItems = [];
   document.getElementById("issueEmployeeInfo").classList.add("hidden");
   document.getElementById("issueItemInfo").classList.add("hidden");
+  document.getElementById("issueItemResults").classList.add("hidden");
   renderIssueItems();
   document.getElementById("issueModal").classList.remove("hidden");
   document.getElementById("issueServiceNumber").focus();
@@ -388,29 +395,65 @@ async function lookupIssueEmployee() {
 }
 
 async function lookupIssueItem() {
-  const itemId = document.getElementById("issueItemId").value.trim();
+  const searchText = document.getElementById("issueItemId").value.trim();
   const button = document.getElementById("lookupItemButton");
-  if (!itemId) {
-    setStatus("Item ID එක ඇතුළත් කරන්න.", "error");
+  const resultsBox = document.getElementById("issueItemResults");
+  issueSelectedItem = null;
+  document.getElementById("issueItemInfo").classList.add("hidden");
+  resultsBox.innerHTML = "";
+  resultsBox.classList.add("hidden");
+
+  if (!searchText) {
+    setStatus("භාණ්ඩයේ නම හෝ Item ID එක ඇතුළත් කරන්න.", "error");
     return;
   }
+
   button.disabled = true;
-  button.textContent = "පරීක්ෂා කරමින්...";
+  button.textContent = "සොයමින්...";
   try {
-    const result = await callBackend({action:"findItem", idToken:currentIdToken, itemId});
+    const result = await callBackend({action:"findItem", idToken:currentIdToken, itemId:searchText});
     if (!result || result.success !== true) throw new Error((result && result.message) || "භාණ්ඩය සොයාගත නොහැක.");
-    issueSelectedItem = result.data;
-    const info = document.getElementById("issueItemInfo");
-    info.textContent = "භාණ්ඩය: " + issueSelectedItem.itemName + " | ඒකකය: " + issueSelectedItem.unit + " | දැනට ඇති තොගය: " + issueSelectedItem.availableStock;
-    info.classList.remove("hidden");
-    document.getElementById("issueQuantity").focus();
+
+    const data = result.data || {};
+    if (Array.isArray(data.matches)) {
+      if (!data.matches.length) throw new Error("ගැළපෙන භාණ්ඩ හමු නොවීය.");
+      resultsBox.classList.remove("hidden");
+      data.matches.forEach(item => {
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.className = "item-choice";
+        const details = document.createElement("span");
+        const name = document.createElement("strong");
+        name.textContent = item.itemName;
+        const meta = document.createElement("small");
+        meta.textContent = "තොගය: " + item.availableStock + " " + item.unit;
+        details.append(name, meta);
+        const selectText = document.createElement("span");
+        selectText.textContent = "තෝරන්න  ›";
+        choice.append(details, selectText);
+        choice.addEventListener("click", () => selectIssueItem(item));
+        resultsBox.appendChild(choice);
+      });
+      setStatus("ගැළපෙන භාණ්ඩ " + data.matches.length + "ක් හමු වුණා. නිවැරදි භාණ්ඩය තෝරන්න.", "success");
+    } else {
+      selectIssueItem(data);
+    }
   } catch (error) {
     issueSelectedItem = null;
     setStatus("භාණ්ඩය සෙවීම අසාර්ථකයි: " + error.message, "error");
   } finally {
     button.disabled = false;
-    button.textContent = "තොගය බලන්න";
+    button.textContent = "භාණ්ඩය සොයන්න";
   }
+}
+
+function selectIssueItem(item) {
+  issueSelectedItem = item;
+  document.getElementById("issueItemResults").classList.add("hidden");
+  const info = document.getElementById("issueItemInfo");
+  info.textContent = "භාණ්ඩය: " + item.itemName + " | ඒකකය: " + item.unit + " | දැනට ඇති තොගය: " + item.availableStock;
+  info.classList.remove("hidden");
+  document.getElementById("issueQuantity").focus();
 }
 
 function addIssueItem() {
@@ -425,10 +468,6 @@ function addIssueItem() {
   }
   const existing = issueItems.find(item => item.itemId === issueSelectedItem.itemId);
   const totalQuantity = quantity + (existing ? existing.quantity : 0);
-  if (totalQuantity > issueSelectedItem.availableStock) {
-    setStatus("ප්‍රමාණවත් තොගයක් නැහැ. දැනට ඇති තොගය: " + issueSelectedItem.availableStock, "error");
-    return;
-  }
   if (existing) existing.quantity = totalQuantity;
   else issueItems.push({itemId:issueSelectedItem.itemId, itemName:issueSelectedItem.itemName, unit:issueSelectedItem.unit, availableStock:issueSelectedItem.availableStock, quantity});
   document.getElementById("issueQuantity").value = "";
