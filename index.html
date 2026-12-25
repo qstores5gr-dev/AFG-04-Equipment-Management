@@ -119,14 +119,14 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
     .inventory-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 24px}
     .inventory-total{padding:20px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#172943,#101b2e)}
     .inventory-total strong{display:block;font-size:clamp(25px,3vw,34px);color:var(--gold);margin-bottom:7px}
-    .inventory-total span{font-size:14px;color:var(--muted)}
+    .inventory-total span{font-size:16px;color:var(--muted)}
     .inventory-search-wrap{margin:4px 0 16px}
-    .inventory-search{width:100%;min-height:60px;padding:16px 19px;border:1px solid #344b6d;border-radius:13px;background:#091426;color:var(--text);font:inherit;font-size:17px;outline:none}
+    .inventory-search{width:100%;min-height:60px;padding:16px 19px;border:1px solid #344b6d;border-radius:13px;background:#091426;color:var(--text);font:inherit;font-size:19px;outline:none}
     .inventory-search:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4c8dff22}
     .inventory-table-wrap{width:100%;max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:14px}
-    .inventory-table{width:100%;min-width:760px;border-collapse:collapse;font-size:16px}
-    .inventory-table th,.inventory-table td{padding:17px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-    .inventory-table th{position:sticky;top:0;background:#172943;color:var(--gold);font-weight:800;white-space:nowrap;z-index:1}
+    .inventory-table{width:100%;min-width:760px;border-collapse:collapse;font-size:19px}
+    .inventory-table th,.inventory-table td{padding:20px 18px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;line-height:1.65}
+    .inventory-table th{position:sticky;top:0;background:#172943;color:var(--gold);font-size:18px;font-weight:800;white-space:nowrap;z-index:1}
     .inventory-table td{color:#e8eef8}
     .inventory-table tbody tr:hover{background:rgba(76,141,255,.08)}
     .inventory-table tbody tr:last-child td{border-bottom:0}
@@ -134,9 +134,9 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
     .inventory-table .inventory-store-value{color:#60a5fa;font-weight:800}
     .inventory-table .inventory-issued-value{color:#fbbf24;font-weight:800}
     .inventory-table .inventory-total-value{color:var(--gold);font-weight:900}
-    .inventory-empty{padding:36px 20px;text-align:center;border:1px solid var(--line);border-radius:14px;color:var(--muted);font-size:17px}
+    .inventory-empty{padding:36px 20px;text-align:center;border:1px solid var(--line);border-radius:14px;color:var(--muted);font-size:19px}
     @media(max-width:850px){.inventory-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:560px){.inventory-toolbar{align-items:stretch;flex-direction:column}.inventory-toolbar button{width:100%}.inventory-search{font-size:16px;min-height:56px}.inventory-table th,.inventory-table td{padding:14px 12px}}
+    @media(max-width:560px){.inventory-toolbar{align-items:stretch;flex-direction:column}.inventory-toolbar button{width:100%}.inventory-search{font-size:18px;min-height:60px}.inventory-table{font-size:18px}.inventory-table th{font-size:17px}.inventory-table th,.inventory-table td{padding:17px 14px}}
 
     .history-modal-card{width:min(96vw,1320px);max-width:1320px;}
     .history-summary{padding:16px 20px;margin:12px 0 18px;border:1px solid rgba(212,175,55,.35);border-radius:14px;background:rgba(212,175,55,.08);font-size:16px;font-weight:700;line-height:1.7;}
