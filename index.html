@@ -1132,8 +1132,7 @@ function drawIssueFormImage() {
   // Requisitioned-by dotted writing line and printed label on the right.
   dotted(72, 650, 770, 650, 2);
   dotted(72, 735, 770, 735, 2);
-  text([employee.rank, employee.name].filter(Boolean).join(" "), 90, 640,
-       "25px 'Noto Sans Sinhala', Arial");
+  text(employee.serviceNumber || "", 90, 640, "bold 26px Arial");
   text("වෙතම ඉල්ලුම් කළ:", 790, 625, "bold 21px 'Noto Sans Sinhala', Arial");
   text("Issued to", 790, 660, "bold 22px Georgia, serif");
   text("විසින් ඉල්ලුම් කළ:", 790, 700, "bold 21px 'Noto Sans Sinhala', Arial");
@@ -1227,7 +1226,7 @@ function openIssuedPersonWhatsApp() {
     return;
   }
   const raw = String(lastGeneratedIssueForm.employee.whatsappNumber || "").trim();
-  const digits = raw.replace(/\\D/g, "");
+  const digits = raw.replace(/\D/g, "");
   if (!((digits.length === 10 && digits.startsWith("07")) ||
         (digits.length === 11 && digits.startsWith("94")))) {
     setStatus("මෙම නිකුත් කිරීමේ පත්‍රිකාවේ නිවැරදි WhatsApp අංකයක් නැත. නිකුත් කිරීමට පෙර අංකය යාවත්කාලීන කරන්න.", "error");
@@ -1257,7 +1256,12 @@ async function submitStockIssue(event) {
   try {
     const currentWhatsapp = document.getElementById("issueWhatsappNumber").value.trim();
     const savedWhatsapp = String(issueEmployee.whatsappNumber || "").trim();
-    if (currentWhatsapp && currentWhatsapp !== savedWhatsapp) {
+    const phoneDigits = currentWhatsapp.replace(/\D/g, "");
+    if (!((phoneDigits.length === 10 && phoneDigits.startsWith("07")) ||
+          (phoneDigits.length === 11 && phoneDigits.startsWith("94")))) {
+      throw new Error("නිකුත් කිරීමට පෙර සෙබළාගේ නිවැරදි WhatsApp අංකය ඇතුළත් කර සුරකින්න.");
+    }
+    if (currentWhatsapp !== savedWhatsapp) {
       const digits = currentWhatsapp.replace(/\D/g, "");
       if (!((digits.length === 10 && digits.startsWith("07")) ||
             (digits.length === 11 && digits.startsWith("94")))) {
