@@ -321,6 +321,23 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
         </form>
       </div>
     </div>
+    <div id="shareFormModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shareFormTitle">
+  <div class="modal-card" style="width:min(900px,100%);max-height:94vh;overflow:auto">
+    <div class="modal-head">
+      <div><h2 class="modal-title" id="shareFormTitle">A.F.G. Form – Share</h2><div class="modal-subtitle">සකස් කළ Form එක Image එකක් ලෙස WhatsApp වෙත Share කරන්න.</div></div>
+      <button class="close-btn" type="button" onclick="closeShareForm()" aria-label="Close">×</button>
+    </div>
+    <div style="background:#fff;border-radius:12px;padding:10px;text-align:center;overflow:auto">
+      <canvas id="issueFormCanvas" style="display:block;width:min(100%,560px);height:auto;margin:auto"></canvas>
+    </div>
+    <div class="form-hint">Share කළ විට දුරකථනයේ Share මෙනුවෙන් WhatsApp තෝරා අදාළ සෙබළාගේ Chat එක තෝරන්න. අවසාන Send කිරීම ඔබට තහවුරු කළ හැක.</div>
+    <div class="form-actions">
+      <button class="btn" type="button" onclick="closeShareForm()">වසන්න</button>
+      <button class="btn-primary" type="button" id="shareIssueImageButton" onclick="shareIssueFormImage()">WhatsApp වෙත Share කරන්න</button>
+    </div>
+    <div id="shareFormStatus" class="issue-small-note"></div>
+  </div>
+</div>
     <div id="returnModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="returnModalTitle">
       <div class="modal-card overdue-modal-card">
         <div class="modal-head"><div><h2 class="modal-title" id="returnModalTitle">නැවත භාරගැනීම</h2><div class="modal-subtitle">සෙබළාගේ සේවා අංකය සොයා ඔහුට නිකුත් කර ඇති ඉතිරි භාණ්ඩ තෝරන්න.</div></div><button class="close-btn" type="button" onclick="closeReturnForm()" aria-label="Close">×</button></div>
@@ -1057,6 +1074,93 @@ function renderIssueItems() {
   container.appendChild(table);
 }
 
+
+let lastGeneratedIssueForm = null;
+function openShareForm() {
+  if (!lastGeneratedIssueForm) { setStatus("Share කිරීමට නිකුත් කිරීමේ තොරතුරු නොමැත.", "error"); return; }
+  document.getElementById("shareFormModal").classList.remove("hidden");
+  drawIssueFormImage();
+}
+function closeShareForm() { document.getElementById("shareFormModal").classList.add("hidden"); }
+function drawIssueFormImage() {
+  const canvas = document.getElementById("issueFormCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = 900, H = 1273;
+  canvas.width = W; canvas.height = H;
+  const d = lastGeneratedIssueForm;
+  ctx.fillStyle = "#fff"; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = "#111"; ctx.textBaseline = "alphabetic";
+  ctx.strokeStyle = "#222"; ctx.lineWidth = 2;
+  const center = (t,y,font="bold 25px Arial") => { ctx.font=font; ctx.textAlign="center"; ctx.fillText(t,W/2,y); };
+  center("A.F.G.     4",80,"bold 22px Arial");
+  center("A. F. G.",112,"bold 24px Arial");
+  center("(Q 8 Quadup.) 3/85",143,"20px Arial");
+  center("සියලු සේවා",205,"bold 38px 'Noto Sans Sinhala', Arial");
+  center("ALL SERVICES",244,"bold 27px Arial");
+  center("භාණ්ඩ, යන්ත්‍රෝපකරණ, උපකරණ, මෙවලම් හා ආදිය සඳහා ඉල්ලුම්පත්‍රය",290,"bold 21px 'Noto Sans Sinhala', Arial");
+  center("List of Stores, Plant, Tools, Instruments, &c.",322,"italic 19px Arial");
+  ctx.textAlign="left"; ctx.font="22px Arial";
+  ctx.fillText("Issued to / Requisitioned by:",55,385);
+  ctx.font="bold 23px Arial";
+  ctx.fillText([d.employee.rank,d.employee.name].filter(Boolean).join(" "),55,420);
+  ctx.font="19px Arial"; ctx.fillText("Service No: "+(d.employee.serviceNumber||""),55,451);
+  ctx.setLineDash([5,5]); ctx.beginPath(); ctx.moveTo(55,475); ctx.lineTo(845,475); ctx.stroke(); ctx.setLineDash([]);
+  ctx.font="bold 23px Arial"; ctx.fillText("From",55,520);
+  ctx.font="22px Arial"; ctx.fillText("LOGISTIC SECTION - 5GR",145,520);
+  ctx.font="bold 23px Arial"; ctx.fillText("Date",600,520);
+  ctx.font="22px Arial"; ctx.fillText(d.dateText,665,520);
+  const top=555, head=635, bottom=1090;
+  ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(55,top);ctx.lineTo(845,top);ctx.moveTo(55,head);ctx.lineTo(845,head);ctx.moveTo(55,bottom);ctx.lineTo(845,bottom);ctx.moveTo(220,top);ctx.lineTo(220,bottom);ctx.moveTo(675,top);ctx.lineTo(675,bottom);ctx.stroke();
+  ctx.font="bold 21px Arial";ctx.textAlign="center";
+  ctx.fillText("Index (or Cat.) No.",137,600);
+  ctx.fillText("Designation",447,600);
+  ctx.fillText("Quantity",760,600);
+  ctx.font="20px Arial";ctx.textAlign="left";
+  const rows=d.items||[];
+  const rowH= Math.min(58, Math.floor((bottom-head-10)/Math.max(rows.length,1)));
+  rows.forEach((it,i)=>{
+    const y=head+rowH*(i+1)-18;
+    if(y<bottom-10){
+      ctx.fillText(String(it.itemId||""),68,y);
+      let nm=String(it.itemName||""); if(nm.length>43) nm=nm.slice(0,40)+"...";
+      ctx.fillText(nm,235,y);
+      ctx.textAlign="center";ctx.fillText(String(it.quantity)+" "+String(it.unit||""),760,y);ctx.textAlign="left";
+      ctx.strokeStyle="#999";ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(55,head+rowH*(i+1));ctx.lineTo(845,head+rowH*(i+1));ctx.stroke();ctx.setLineDash([]);
+    }
+  });
+  ctx.strokeStyle="#222";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(55,1150);ctx.lineTo(845,1150);ctx.stroke();
+  ctx.font="21px Arial";ctx.textAlign="left";ctx.fillText("Signature: ........................................................",55,1190);
+  ctx.fillText("Rank: ........................................",55,1225);
+  ctx.textAlign="right";ctx.fillText("Date: "+d.dateText,845,1225);
+}
+async function shareIssueFormImage() {
+  const canvas=document.getElementById("issueFormCanvas");
+  const status=document.getElementById("shareFormStatus");
+  const button=document.getElementById("shareIssueImageButton");
+  button.disabled=true; status.textContent="Image එක සකස් කරමින්...";
+  try {
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+    if(!blob) throw new Error("Image එක සකස් කළ නොහැක.");
+    const file=new File([blob],"AFG-04-Issue-Form.png",{type:"image/png"});
+    const textMsg="A.F.G. Equipment Issue Form - "+lastGeneratedIssueForm.employee.serviceNumber;
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+      await navigator.share({files:[file],title:"A.F.G. 04 Issue Form",text:textMsg});
+      status.textContent="Share මෙනුව විවෘත කළා. WhatsApp තෝරා Chat එකට යවන්න.";
+    } else {
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement("a");a.href=url;a.download="AFG-04-Issue-Form.png";a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+      const raw=String(lastGeneratedIssueForm.employee.whatsappNumber||"").replace(/\D/g,"");
+      const phone=raw.startsWith("0")?"94"+raw.slice(1):raw;
+      if(phone) window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(textMsg),"_blank");
+      status.textContent="මෙම Browser එකේ Image Share පහසුකම නොමැති නිසා Image එක බාගත කළා. WhatsApp Chat එක විවෘත කළා; Image එක අමුණා යවන්න.";
+    }
+  } catch(error) {
+    if(error && error.name==="AbortError") status.textContent="Share කිරීම අවලංගු කළා.";
+    else status.textContent="Share කිරීම අසාර්ථකයි: "+(error.message||error);
+  } finally { button.disabled=false; }
+}
+
 async function submitStockIssue(event) {
   event.preventDefault();
   if (!issueEmployee) {
@@ -1098,8 +1202,19 @@ async function submitStockIssue(event) {
     };
     const result = await callBackend({action:"createStockIssue", idToken:currentIdToken, issue});
     if (!result || result.success !== true) throw new Error((result && result.message) || "නිකුත් කිරීම සුරැකීමට නොහැකි විය.");
+    lastGeneratedIssueForm = {
+      employee: {...issueEmployee, whatsappNumber: document.getElementById("issueWhatsappNumber").value.trim() || issueEmployee.whatsappNumber || ""},
+      items: issueItems.map(item => ({itemId:item.itemId,itemName:item.itemName,unit:item.unit,quantity:item.quantity})),
+      dateText: new Date().toLocaleDateString("en-GB")
+    };
     closeIssueForm();
     setStatus("භාණ්ඩ නිකුත් කිරීම සාර්ථකයි. Issue ID: " + result.data.issueId + " | ආපසු භාරදිය යුතු දිනය: " + new Date(result.data.dueDate).toLocaleDateString("si-LK"), "success");
+    const shareBtn=document.createElement("button");
+    shareBtn.type="button";shareBtn.className="btn-primary";shareBtn.style.marginTop="14px";
+    shareBtn.textContent="📤 Share Form (Image)";
+    shareBtn.addEventListener("click",openShareForm);
+    document.getElementById("appStatus").appendChild(document.createElement("br"));
+    document.getElementById("appStatus").appendChild(shareBtn);
     const dashboard = await callBackend({action:"dashboard", idToken:currentIdToken});
     if (dashboard && dashboard.success === true) renderDashboard(dashboard.data || {});
   } catch (error) {
