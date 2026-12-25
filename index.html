@@ -1230,34 +1230,44 @@ function buildIssueWhatsAppMessage() {
   const items = Array.isArray(d.items) ? d.items : [];
   const dateText = d.dateText || new Date().toLocaleDateString("en-GB");
   const lines = [
-    "සියලු සේවා / ALL SERVICES",
-    "A.F.G. 4",
+    "*සියලු සේවා / ALL SERVICES*",
+    "*A.F.G. 4*",
     "බඩු බාහිර, යන්ත්‍රෝපකරණ, උපකරණ, මෙවලම් යනාදි ලැයිස්තුව",
-    "List of Stores, Plant, Tools, Instruments, &c.",
-    "================================================================================",
-    "වෙතට නිකුත් කළා / Issued to       : " + (employee.name || ""),
-    "විසින් ඉල්ලූම් කළා / Requisitioned by: ",
-    "වෙතින්ය / From                     : LOGISTIC SECTION - 5GR",
-    "දිනය / Date                       : " + dateText,
-    "================================================================================",
-    "| අනු අංකය / Index (Cat.) No. | හැඳින්වීම / Designation | ප්‍රමාණය / Quantity | Rate / Price |",
-    "+------------------------------+-------------------------+---------------------+--------------+"
+    "_List of Stores, Plant, Tools, Instruments, &c._",
+    "━━━━━━━━━━━━━━━━━━━━",
+    "*වෙතට නිකුත් කළා / Issued to:* " + (employee.name || ""),
+    "*විසින් ඉල්ලූම් කළා / Requisitioned by:*",
+    "*වෙතින්ය / From:* LOGISTIC SECTION - 5GR",
+    "*දිනය / Date:* " + dateText,
+    "━━━━━━━━━━━━━━━━━━━━",
+    "*භාණ්ඩ විස්තර / Store Details*"
   ];
-  items.forEach((item, index) => {
-    lines.push("| " + (index + 1) + " | " + (item.itemName || "") + " | " +
-      String(item.quantity ?? "") + (item.unit ? " " + item.unit : "") + " | |");
-  });
+  if (items.length) {
+    items.forEach((item, index) => {
+      lines.push(
+        "",
+        "*" + String(index + 1).padStart(2, "0") + " | අනු අංකය / Index (Cat.) No.*",
+        "*හැඳින්වීම / Designation:* " + (item.itemName || ""),
+        "*ප්‍රමාණය / Quantity:* " + String(item.quantity ?? "") + (item.unit ? " " + item.unit : ""),
+        "*සුවිය හෝ මිල / Rate / Price:*"
+      );
+    });
+  }
   lines.push(
-    "================================================================================",
-    "ඉල්ලූම් කළ / Requisitioned by       | නිකුත් කළ / Issued by",
-    "+-----------------------------------+-----------------------------------+",
-    "නිලය / Rank : " + (employee.rank || "") + "                 | නිලය / Rank : ",
-    "අත්සන / Sign.: ___________________ | අත්සන / Sign.: ___________________",
-    "දිනය / Date : " + dateText + "                    | දිනය / Date : ",
-    "================================================================================"
+    "",
+    "━━━━━━━━━━━━━━━━━━━━",
+    "*ඉල්ලූම් කළ / Requisitioned by*",
+    "*නිලය / Rank:* " + (employee.rank || ""),
+    "*අත්සන / Signature:*",
+    "*දිනය / Date:* " + dateText,
+    "",
+    "*නිකුත් කළ / Issued by*",
+    "*නිලය / Rank:*",
+    "*අත්සන / Signature:*",
+    "*දිනය / Date:*",
+    "━━━━━━━━━━━━━━━━━━━━"
   );
-  return "A.F.G. 4 භාණ්ඩ නිකුත් කිරීමේ පත්‍රිකාව\n" + String.fromCharCode(96,96,96) + "\n" +
-    lines.join("\n") + "\n" + String.fromCharCode(96,96,96);
+  return lines.join("\n");
 }
 
 function openIssuedPersonWhatsApp() {
