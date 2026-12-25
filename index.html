@@ -886,6 +886,16 @@ function closeIssueForm() {
   document.getElementById("issueModal").classList.add("hidden");
 }
 
+function normalizeSriLankanWhatsApp(value) {
+  let digits = String(value || "").replace(/\D/g, "");
+  // Accept +94 7XXXXXXXX, +94 07XXXXXXXX, 07XXXXXXXX, or 7XXXXXXXX.
+  if (digits.startsWith("940")) digits = "94" + digits.slice(3);
+  else if (digits.startsWith("0")) digits = "94" + digits.slice(1);
+  else if (digits.length === 9 && digits.startsWith("7")) digits = "94" + digits;
+  if (/^947\d{8}$/.test(digits)) return digits;
+  return "";
+}
+
 async function lookupIssueEmployee() {
   const serviceNumber = document.getElementById("issueServiceNumber").value.trim();
   const button = document.getElementById("lookupEmployeeButton");
@@ -920,15 +930,9 @@ async function saveIssueEmployeeWhatsapp() {
   }
   const input = document.getElementById("issueWhatsappNumber");
   const rawNumber = input.value.trim();
-  const digits = rawNumber.replace(/\D/g, "");
-  if (!rawNumber) {
-    setStatus("WhatsApp අංකය ඇතුළත් කරන්න.", "error");
-    input.focus();
-    return;
-  }
-  if (!((digits.length === 10 && digits.startsWith("07")) ||
-        (digits.length === 11 && digits.startsWith("94")))) {
-    setStatus("ශ්‍රී ලංකාවේ නිවැරදි ජංගම අංකයක් ඇතුළත් කරන්න. උදා: 07XXXXXXXX හෝ +947XXXXXXXX", "error");
+  const normalizedPhone = normalizeSriLankanWhatsApp(rawNumber);
+  if (!rawNumber || !normalizedPhone) {
+    setStatus("ශ්‍රී ලංකාවේ නිවැරදි WhatsApp අංකයක් ඇතුළත් කරන්න. උදා: +94 7XXXXXXXX හෝ +94 07XXXXXXXX", "error");
     input.focus();
     return;
   }
@@ -940,10 +944,10 @@ async function saveIssueEmployeeWhatsapp() {
       action: "updateEmployeeWhatsApp",
       idToken: currentIdToken,
       serviceNumber: issueEmployee.serviceNumber,
-      whatsappNumber: rawNumber
+      whatsappNumber: "+" + normalizedPhone
     });
     if (!result || result.success !== true) throw new Error((result && result.message) || "WhatsApp අංකය සුරැකීමට නොහැකි විය.");
-    issueEmployee.whatsappNumber = result.data.whatsappNumber || rawNumber;
+    issueEmployee.whatsappNumber = result.data.whatsappNumber || ("+" + normalizedPhone);
     input.value = issueEmployee.whatsappNumber;
     setStatus("WhatsApp අංකය Employ Sheet එකේ සාර්ථකව යාවත්කාලීන කළා.", "success");
   } catch (error) {
@@ -1225,14 +1229,15 @@ function openIssuedPersonWhatsApp() {
     setStatus("WhatsApp වෙත යොමු කිරීමට නිකුත් කිරීමේ තොරතුරු නොමැත.", "error");
     return;
   }
-  const raw = String(lastGeneratedIssueForm.employee.whatsappNumber || "").trim();
-  const digits = raw.replace(/\D/g, "");
-  if (!((digits.length === 10 && digits.startsWith("07")) ||
-        (digits.length === 11 && digits.startsWith("94")))) {
-    setStatus("මෙම නිකුත් කිරීමේ පත්‍රිකාවේ නිවැරදි WhatsApp අංකයක් නැත. නිකුත් කිරීමට පෙර අංකය යාවත්කාලීන කරන්න.", "error");
+  const employee = lastGeneratedIssueForm.employee || {};
+  const raw = employee.whatsappNumber ||
+    (issueEmployee && issueEmployee.whatsappNumber) ||
+    (document.getElementById("issueWhatsappNumber") && document.getElementById("issueWhatsappNumber").value) || "";
+  const phone = normalizeSriLankanWhatsApp(raw);
+  if (!phone) {
+    setStatus("මෙම නිකුත් කිරීමේ පත්‍රිකාවට WhatsApp අංකය ලැබී නැහැ. සෙබළාගේ දත්තවල සුරැකි අංකය පරීක්ෂා කරන්න.", "error");
     return;
   }
-  const phone = digits.startsWith("0") ? "94" + digits.slice(1) : digits;
   const message = "A.F.G. 04 භාණ්ඩ නිකුත් කිරීමේ පත්‍රිකාව - සේවා අංකය: " +
     String(lastGeneratedIssueForm.employee.serviceNumber || "");
   const chatUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
@@ -1256,27 +1261,22 @@ async function submitStockIssue(event) {
   try {
     const currentWhatsapp = document.getElementById("issueWhatsappNumber").value.trim();
     const savedWhatsapp = String(issueEmployee.whatsappNumber || "").trim();
-    const phoneDigits = currentWhatsapp.replace(/\D/g, "");
-    if (!((phoneDigits.length === 10 && phoneDigits.startsWith("07")) ||
-          (phoneDigits.length === 11 && phoneDigits.startsWith("94")))) {
-      throw new Error("නිකුත් කිරීමට පෙර සෙබළාගේ නිවැරදි WhatsApp අංකය ඇතුළත් කර සුරකින්න.");
+    const normalizedPhone = normalizeSriLankanWhatsApp(currentWhatsapp);
+    if (!normalizedPhone) {
+      throw new Error("නිකුත් කිරීමට පෙර නිවැරදි WhatsApp අංකයක් ඇතුළත් කරන්න. උදා: +94 7XXXXXXXX හෝ +94 07XXXXXXXX");
     }
     if (currentWhatsapp !== savedWhatsapp) {
-      const digits = currentWhatsapp.replace(/\D/g, "");
-      if (!((digits.length === 10 && digits.startsWith("07")) ||
-            (digits.length === 11 && digits.startsWith("94")))) {
-        throw new Error("නිවැරදි WhatsApp අංකයක් ඇතුළත් කරන්න.");
-      }
+      const normalizedPhone = normalizeSriLankanWhatsApp(currentWhatsapp);
       const phoneSave = await callBackend({
         action: "updateEmployeeWhatsApp",
         idToken: currentIdToken,
         serviceNumber: issueEmployee.serviceNumber,
-        whatsappNumber: currentWhatsapp
+        whatsappNumber: "+" + normalizedPhone
       });
       if (!phoneSave || phoneSave.success !== true) {
         throw new Error((phoneSave && phoneSave.message) || "WhatsApp අංකය සුරැකීමට නොහැකි විය.");
       }
-      issueEmployee.whatsappNumber = phoneSave.data.whatsappNumber || currentWhatsapp;
+      issueEmployee.whatsappNumber = phoneSave.data.whatsappNumber || ("+" + normalizedPhone);
     }
     const issue = {
       serviceNumber: issueEmployee.serviceNumber,
