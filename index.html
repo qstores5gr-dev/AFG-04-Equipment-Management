@@ -113,6 +113,28 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.topbar{padding:13px 16px}.brand-mark{width:42px;height:42px}.brand-name{font-size:18px}.brand-sub{font-size:10px}.user-label{display:none}main{padding:22px 16px}.welcome-row{display:block}.live-pill{margin-top:15px}.stats{gap:11px}.stat{padding:17px;min-height:150px;border-radius:16px}.stat-icon{width:40px;height:40px;font-size:20px}.stat-number{font-size:29px;margin-top:17px}.stat-label{font-size:12px}.menu{grid-template-columns:1fr;gap:12px}.menu-card{min-height:112px;padding:18px}.section-head{margin-top:32px}.section-title{font-size:19px}}
 
+
+    .inventory-modal-card{width:min(96vw,1320px);max-width:1320px;}
+    .inventory-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0 22px;flex-wrap:wrap}
+    .inventory-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 24px}
+    .inventory-total{padding:20px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#172943,#101b2e)}
+    .inventory-total strong{display:block;font-size:clamp(25px,3vw,34px);color:var(--gold);margin-bottom:7px}
+    .inventory-total span{font-size:14px;color:var(--muted)}
+    .inventory-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-height:58vh;overflow:auto;padding:2px 4px 8px}
+    .inventory-item-card{padding:20px;border:1px solid rgba(212,175,55,.25);border-radius:16px;background:rgba(8,18,35,.76)}
+    .inventory-item-title{font-size:19px;font-weight:800;color:#f4f7fc;margin-bottom:6px}
+    .inventory-item-meta{font-size:13px;color:var(--muted);margin-bottom:17px}
+    .inventory-item-quantities{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .inventory-quantity{padding:13px 11px;border-radius:12px;background:#14243c}
+    .inventory-quantity strong{display:block;font-size:clamp(20px,2.4vw,28px);color:#fff;margin-bottom:6px;overflow-wrap:anywhere}
+    .inventory-quantity span{font-size:12px;color:#b9cbe0;line-height:1.5}
+    .inventory-quantity.store strong{color:#60a5fa}
+    .inventory-quantity.issued strong{color:#fbbf24}
+    .inventory-quantity.total strong{color:#f2c45e}
+    .inventory-empty{padding:36px 20px;text-align:center;border:1px solid var(--line);border-radius:14px;color:var(--muted);font-size:17px;grid-column:1/-1}
+    @media(max-width:850px){.inventory-totals{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-grid{grid-template-columns:1fr}}
+    @media(max-width:560px){.inventory-item-quantities{gap:7px}.inventory-quantity{padding:11px 8px}.inventory-quantity span{font-size:11px}.inventory-toolbar{align-items:stretch;flex-direction:column}.inventory-toolbar button{width:100%}}
+
     .history-modal-card{width:min(96vw,1320px);max-width:1320px;}
     .history-summary{padding:16px 20px;margin:12px 0 18px;border:1px solid rgba(212,175,55,.35);border-radius:14px;background:rgba(212,175,55,.08);font-size:16px;font-weight:700;line-height:1.7;}
     .history-groups{display:flex;flex-direction:column;gap:20px;max-height:62vh;overflow:auto;padding:2px 4px 8px;}
@@ -176,7 +198,7 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
     <div class="menu">
       <button class="menu-card" type="button" onclick="openIssueForm()"><span class="menu-icon">📤</span><span><div class="menu-name">භාණ්ඩ නිකුත් කිරීම</div><div class="menu-desc">සෙබළුන් වෙත භාණ්ඩ නිකුත් කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="openReturnForm()"><span class="menu-icon">📥</span><span><div class="menu-name">නැවත භාරගැනීම</div><div class="menu-desc">නිකුත් කළ භාණ්ඩ ආපසු භාරගැනීම</div></span></button>
-      <button class="menu-card" type="button" onclick="openItemForm()"><span class="menu-icon">📦</span><span><div class="menu-name">භාණ්ඩ තොගය</div><div class="menu-desc">භාණ්ඩ ඇතුළත් කිරීම සහ තොග පරීක්ෂා කිරීම</div></span></button>
+      <button class="menu-card" type="button" onclick="openStockInventory()"><span class="menu-icon">📦</span><span><div class="menu-name">භාණ්ඩ තොගය</div><div class="menu-desc">ගබඩාවේ ඇති සහ නිකුත් කර ඇති භාණ්ඩ ප්‍රමාණ පරීක්ෂා කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="openSoldierDetails()"><span class="menu-icon">👥</span><span><div class="menu-name">සෙබළ තොරතුරු</div><div class="menu-desc">සෙබළුන් ඇතුළත් කිරීම සහ තොරතුරු කළමනාකරණය</div></span></button>
       <button class="menu-card" type="button" onclick="openIssueHistory()"><span class="menu-icon">📋</span><span><div class="menu-name">නිකුත් කිරීමේ ඉතිහාසය</div><div class="menu-desc">පෙර සිදුකළ නිකුත් කිරීම් පරීක්ෂා කිරීම</div></span></button>
       <button class="menu-card" type="button" onclick="openStockAdjustment()"><span class="menu-icon">🛠️</span><span><div class="menu-name">තොග සංශෝධනය</div><div class="menu-desc">තොග එකතු කිරීම, අඩු කිරීම සහ නිවැරදි කිරීම</div></span></button>
@@ -201,6 +223,25 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
 <div id="soldierListStatus" class="form-hint"></div><div id="soldierList" class="soldier-list-wrap"></div>
 <div class="form-actions"><button class="btn" type="button" onclick="closeSoldierDetails()">වසන්න</button></div>
 </div></div>
+
+    <div id="inventoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inventoryModalTitle">
+      <div class="modal-card overdue-modal-card inventory-modal-card">
+        <div class="modal-head">
+          <div><h2 class="modal-title" id="inventoryModalTitle">භාණ්ඩ තොගය</h2><div class="modal-subtitle">ගබඩාවේ දැනට ඇති භාණ්ඩ සහ ගබඩාවෙන් නිකුත් කර ඇති ඉතිරි ප්‍රමාණ මෙහි පෙන්වයි.</div></div>
+          <button class="close-btn" type="button" onclick="closeStockInventory()" aria-label="Close">×</button>
+        </div>
+        <div id="inventoryTotals" class="inventory-totals"></div>
+        <div class="inventory-toolbar">
+          <div class="form-hint" id="inventoryCount">භාණ්ඩ තොරතුරු ලබාගනිමින්...</div>
+          <button class="btn-primary" type="button" onclick="addInventoryItem()">＋ අලුත් භාණ්ඩ ඇතුළත් කරන්න</button>
+        </div>
+        <div id="inventoryContent" class="inventory-grid"><div class="inventory-empty">තොරතුරු ලබාගනිමින්...</div></div>
+        <div class="form-actions">
+          <button class="btn" type="button" onclick="loadStockInventory()">නැවත දත්ත ලබාගන්න</button>
+          <button class="btn-primary" type="button" onclick="closeStockInventory()">වසන්න</button>
+        </div>
+      </div>
+    </div>
     <div id="itemModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
       <div class="modal-card">
         <div class="modal-head">
