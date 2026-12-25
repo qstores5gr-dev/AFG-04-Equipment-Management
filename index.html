@@ -140,6 +140,12 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
 
     .history-modal-card{width:min(96vw,1320px);max-width:1320px;max-height:calc(100dvh - 36px);display:block;overflow-y:auto;overflow-x:hidden;}
     .history-summary{flex:0 0 auto;padding:16px 20px;margin:12px 0 18px;border:1px solid rgba(212,175,55,.35);border-radius:14px;background:rgba(212,175,55,.08);font-size:16px;font-weight:700;line-height:1.7;}
+    .history-search-row{display:flex;align-items:stretch;gap:12px;margin:16px 0 8px;}
+    .history-search-row input{flex:1;min-width:0;min-height:62px;padding:16px 19px;border:1px solid #344b6d;border-radius:13px;background:#091426;color:var(--text);font:inherit;font-size:18px;outline:none;}
+    .history-search-row input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #4c8dff22;}
+    .history-search-button{min-height:62px;}
+    .history-search-status{min-height:22px;margin:0 2px 8px;color:var(--muted);font-size:14px;}
+    @media(max-width:700px){.history-search-row{display:grid;grid-template-columns:1fr 1fr;}.history-search-row input{grid-column:1/-1;}.history-search-row button{width:100%;min-height:56px;}}
     .history-groups{display:block;height:auto;min-height:0;max-height:none;overflow:visible;padding:8px 10px 14px;}
     .history-groups::-webkit-scrollbar{width:12px;}
     .history-groups::-webkit-scrollbar-track{background:#101e33;border-radius:10px;}
@@ -386,6 +392,12 @@ footer{text-align:center;color:#687b96;font-size:12px;padding:35px 15px}
           <button class="close-btn" type="button" onclick="closeIssueHistory()" aria-label="Close">×</button>
         </div>
         <div id="historySummary" class="history-summary hidden"></div>
+        <div class="history-search-row">
+          <input id="historySearchInput" type="search" placeholder="සෙබළාගේ නම / සේවා අංකය ඇතුළත් කරන්න..." aria-label="සෙබළාගේ නම හෝ සේවා අංකයෙන් නිකුත් කිරීම් ඉතිහාසය සොයන්න">
+          <button class="lookup-btn history-search-button" id="historySearchButton" type="button" onclick="searchIssueHistory()">🔎 සොයන්න</button>
+          <button class="btn" type="button" onclick="clearIssueHistorySearch()">සියල්ල පෙන්වන්න</button>
+        </div>
+        <div id="historySearchStatus" class="history-search-status" aria-live="polite"></div>
         <div id="historyContent" class="overdue-loading">නිකුත් කිරීම් දත්ත ලබාගැනීමට සූදානම්...</div>
         <div class="form-actions"><button class="btn" id="historyRefreshButton" type="button" onclick="loadIssueHistory()">නැවත දත්ත ලබාගන්න</button><button class="btn-primary" type="button" onclick="closeIssueHistory()">වසන්න</button></div>
       </div>
@@ -598,6 +610,35 @@ function closeIssueHistory() {
   document.getElementById("historyModal").classList.add("hidden");
 }
 
+function searchIssueHistory() {
+  const input = document.getElementById("historySearchInput");
+  const status = document.getElementById("historySearchStatus");
+  const query = String(input.value || "").trim().toLocaleLowerCase();
+  if (!query) {
+    renderIssueHistory(allIssueHistoryRecords);
+    status.textContent = "සියලුම සෙබළුන්ගේ නිකුත් කිරීම් ඉතිහාසය පෙන්වයි.";
+    return;
+  }
+  const matches = allIssueHistoryRecords.filter(record => {
+    const searchable = [
+      record.serviceNumber, record.rank, record.employeeName
+    ].filter(Boolean).join(" ").toLocaleLowerCase();
+    return searchable.includes(query);
+  });
+  renderIssueHistory(matches);
+  const matchedSoldiers = new Set(matches.map(record => String(record.serviceNumber || "unknown-" + record.issueId)));
+  status.textContent = matches.length
+    ? "ගැළපෙන සෙබළුන්: " + matchedSoldiers.size + " | නිකුත් කිරීම්: " + matches.length
+    : "මෙම නම හෝ සේවා අංකයට අදාළ නිකුත් කිරීම් හමු නොවීය.";
+}
+
+function clearIssueHistorySearch() {
+  document.getElementById("historySearchInput").value = "";
+  document.getElementById("historySearchStatus").textContent = "සියලුම සෙබළුන්ගේ නිකුත් කිරීම් ඉතිහාසය පෙන්වයි.";
+  renderIssueHistory(allIssueHistoryRecords);
+  document.getElementById("historySearchInput").focus();
+}
+
 async function loadIssueHistory() {
   const button = document.getElementById("historyRefreshButton");
   const content = document.getElementById("historyContent");
@@ -612,6 +653,8 @@ async function loadIssueHistory() {
     if (!result || result.success !== true) throw new Error((result && result.message) || "දත්ත ලබාගත නොහැක.");
     const data = result.data || {};
     allIssueHistoryRecords = Array.isArray(data.records) ? data.records : [];
+    document.getElementById("historySearchInput").value = "";
+    document.getElementById("historySearchStatus").textContent = "";
     summary.textContent = "සම්පූර්ණ නිකුත් කිරීම්: " + (data.total ?? allIssueHistoryRecords.length) +
       "   |   දින ඉක්මවා ඇති භාණ්ඩ: " + (data.overdueCount ?? allIssueHistoryRecords.filter(r => r.isOverdue).length) +
       "   |   අද දිනය: " + (data.asOfDate || "—");
