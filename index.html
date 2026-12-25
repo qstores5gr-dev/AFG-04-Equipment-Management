@@ -1085,53 +1085,114 @@ function closeShareForm() { document.getElementById("shareFormModal").classList.
 function drawIssueFormImage() {
   const canvas = document.getElementById("issueFormCanvas");
   const ctx = canvas.getContext("2d");
-  const W = 900, H = 1273;
+  const W = 1024, H = 2048;
   canvas.width = W; canvas.height = H;
-  const d = lastGeneratedIssueForm;
-  ctx.fillStyle = "#fff"; ctx.fillRect(0,0,W,H);
-  ctx.fillStyle = "#111"; ctx.textBaseline = "alphabetic";
-  ctx.strokeStyle = "#222"; ctx.lineWidth = 2;
-  const center = (t,y,font="bold 25px Arial") => { ctx.font=font; ctx.textAlign="center"; ctx.fillText(t,W/2,y); };
-  center("A.F.G.     4",80,"bold 22px Arial");
-  center("A. F. G.",112,"bold 24px Arial");
-  center("(Q 8 Quadup.) 3/85",143,"20px Arial");
-  center("සියලු සේවා",205,"bold 38px 'Noto Sans Sinhala', Arial");
-  center("ALL SERVICES",244,"bold 27px Arial");
-  center("භාණ්ඩ, යන්ත්‍රෝපකරණ, උපකරණ, මෙවලම් හා ආදිය සඳහා ඉල්ලුම්පත්‍රය",290,"bold 21px 'Noto Sans Sinhala', Arial");
-  center("List of Stores, Plant, Tools, Instruments, &c.",322,"italic 19px Arial");
-  ctx.textAlign="left"; ctx.font="22px Arial";
-  ctx.fillText("Issued to / Requisitioned by:",55,385);
-  ctx.font="bold 23px Arial";
-  ctx.fillText([d.employee.rank,d.employee.name].filter(Boolean).join(" "),55,420);
-  ctx.font="19px Arial"; ctx.fillText("Service No: "+(d.employee.serviceNumber||""),55,451);
-  ctx.setLineDash([5,5]); ctx.beginPath(); ctx.moveTo(55,475); ctx.lineTo(845,475); ctx.stroke(); ctx.setLineDash([]);
-  ctx.font="bold 23px Arial"; ctx.fillText("From",55,520);
-  ctx.font="22px Arial"; ctx.fillText("LOGISTIC SECTION - 5GR",145,520);
-  ctx.font="bold 23px Arial"; ctx.fillText("Date",600,520);
-  ctx.font="22px Arial"; ctx.fillText(d.dateText,665,520);
-  const top=555, head=635, bottom=1090;
-  ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(55,top);ctx.lineTo(845,top);ctx.moveTo(55,head);ctx.lineTo(845,head);ctx.moveTo(55,bottom);ctx.lineTo(845,bottom);ctx.moveTo(220,top);ctx.lineTo(220,bottom);ctx.moveTo(675,top);ctx.lineTo(675,bottom);ctx.stroke();
-  ctx.font="bold 21px Arial";ctx.textAlign="center";
-  ctx.fillText("Index (or Cat.) No.",137,600);
-  ctx.fillText("Designation",447,600);
-  ctx.fillText("Quantity",760,600);
-  ctx.font="20px Arial";ctx.textAlign="left";
-  const rows=d.items||[];
-  const rowH= Math.min(58, Math.floor((bottom-head-10)/Math.max(rows.length,1)));
-  rows.forEach((it,i)=>{
-    const y=head+rowH*(i+1)-18;
-    if(y<bottom-10){
-      ctx.fillText(String(it.itemId||""),68,y);
-      let nm=String(it.itemName||""); if(nm.length>43) nm=nm.slice(0,40)+"...";
-      ctx.fillText(nm,235,y);
-      ctx.textAlign="center";ctx.fillText(String(it.quantity)+" "+String(it.unit||""),760,y);ctx.textAlign="left";
-      ctx.strokeStyle="#999";ctx.lineWidth=1;ctx.setLineDash([4,5]);ctx.beginPath();ctx.moveTo(55,head+rowH*(i+1));ctx.lineTo(845,head+rowH*(i+1));ctx.stroke();ctx.setLineDash([]);
-    }
+  const d = lastGeneratedIssueForm || {};
+  const employee = d.employee || {};
+  const items = Array.isArray(d.items) ? d.items : [];
+  const ink = "#171717";
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = ink;
+  ctx.strokeStyle = ink;
+  ctx.lineCap = "round";
+  ctx.textBaseline = "alphabetic";
+
+  const text = (value, x, y, font, align="left") => {
+    ctx.font = font;
+    ctx.textAlign = align;
+    ctx.fillText(String(value ?? ""), x, y);
+  };
+  const dotted = (x1,y1,x2,y2,width=2) => {
+    ctx.save();
+    ctx.strokeStyle = "#444";
+    ctx.lineWidth = width;
+    ctx.setLineDash([2,8]);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.restore();
+  };
+  const solid = (x1,y1,x2,y2,width=3) => {
+    ctx.save(); ctx.strokeStyle=ink; ctx.lineWidth=width;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    ctx.restore();
+  };
+
+  // Original A.F.G. 04 heading block (positioned at the upper-right).
+  text("බ. ප. 005     4", 950, 205, "bold 23px 'Noto Sans Sinhala', Arial", "right");
+  text("A. F. G.", 950, 245, "bold 27px Georgia, serif", "right");
+  text("(Q 8 Quadup.) 3/85", 950, 285, "24px Georgia, serif", "right");
+
+  text("සියලු සේවා", 512, 405, "bold 43px 'Noto Sans Sinhala', Arial", "center");
+  text("ALL SERVICES", 512, 450, "bold 29px Georgia, serif", "center");
+  text("භාණ්ඩ, යන්ත්‍රෝපකරණ, උපකරණ, මෙවලම් හා ආදිය සඳහා ඉල්ලුම්පත්‍රය",
+       512, 510, "bold 24px 'Noto Sans Sinhala', Arial", "center");
+  text("List of Stores, Plant, Tools, Instruments, &c.",
+       512, 550, "italic 23px Georgia, serif", "center");
+
+  // Requisitioned-by dotted writing line and printed label on the right.
+  dotted(72, 650, 770, 650, 2);
+  dotted(72, 735, 770, 735, 2);
+  text([employee.rank, employee.name].filter(Boolean).join(" "), 90, 640,
+       "25px 'Noto Sans Sinhala', Arial");
+  text("වෙතම ඉල්ලුම් කළ:", 790, 625, "bold 21px 'Noto Sans Sinhala', Arial");
+  text("Issued to", 790, 660, "bold 22px Georgia, serif");
+  text("විසින් ඉල්ලුම් කළ:", 790, 700, "bold 21px 'Noto Sans Sinhala', Arial");
+  text("Requisitioned by", 790, 735, "bold 22px Georgia, serif");
+
+  // From / Date bracket and the three original columns.
+  text("නිකුත් කළ", 420, 710, "bold 22px 'Noto Sans Sinhala', Arial", "center");
+  text("From", 420, 742, "bold 22px Georgia, serif", "center");
+  text("දිනය", 590, 710, "bold 22px 'Noto Sans Sinhala', Arial", "center");
+  text("Date", 590, 742, "bold 22px Georgia, serif", "center");
+  text("LOGISTIC SECTION - 5GR", 75, 785, "bold 21px Arial");
+  text(d.dateText || "", 620, 785, "22px Arial");
+
+  const left=70, col1=265, col2=815, right=960;
+  const tableTop=805, headerBottom=920, tableBottom=1660;
+  solid(left,tableTop,right,tableTop,4);
+  solid(left,headerBottom,right,headerBottom,4);
+  solid(left,tableBottom,right,tableBottom,4);
+  solid(left,tableTop,left,tableBottom,3);
+  solid(col1,tableTop,col1,tableBottom,3);
+  solid(col2,tableTop,col2,tableBottom,3);
+  solid(right,tableTop,right,tableBottom,3);
+
+  text("භාණ්ඩ හෝ වර්ග", 165, 850, "bold 21px 'Noto Sans Sinhala', Arial", "center");
+  text("Index (or Cat.)", 165, 883, "bold 22px Georgia, serif", "center");
+  text("No.", 165, 908, "bold 22px Georgia, serif", "center");
+  text("හැඳින්වීම", 540, 850, "bold 22px 'Noto Sans Sinhala', Arial", "center");
+  text("Designation", 540, 888, "bold 25px Georgia, serif", "center");
+  text("ප්‍රමාණය", 885, 850, "bold 22px 'Noto Sans Sinhala', Arial", "center");
+  text("Quantity", 885, 888, "bold 25px Georgia, serif", "center");
+
+  const rowCount = 11;
+  const rowH = (tableBottom-headerBottom)/rowCount;
+  ctx.save();
+  ctx.font = "23px 'Noto Sans Sinhala', Arial";
+  items.slice(0,rowCount).forEach((item,i)=>{
+    const y=headerBottom+rowH*(i+1)-24;
+    // The original form's Index/Cat. No. column is intentionally left blank:
+    // internal Item IDs are not printed on this requisition form.
+    let name=String(item.itemName || "");
+    const maxWidth=col2-col1-34;
+    while(name && ctx.measureText(name).width>maxWidth) name=name.slice(0,-1);
+    text(name, col1+18, y, "23px 'Noto Sans Sinhala', Arial");
+    text(String(item.quantity ?? "") + (item.unit ? " "+item.unit : ""),
+         (col2+right)/2, y, "23px Arial", "center");
   });
-  ctx.strokeStyle="#222";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(55,1150);ctx.lineTo(845,1150);ctx.stroke();
-  ctx.font="21px Arial";ctx.textAlign="left";ctx.fillText("Signature: ........................................................",55,1190);
-  ctx.fillText("Rank: ........................................",55,1225);
-  ctx.textAlign="right";ctx.fillText("Date: "+d.dateText,845,1225);
+  ctx.restore();
+  for(let i=1;i<rowCount;i++) dotted(left,headerBottom+rowH*i,right,headerBottom+rowH*i,1.5);
+
+  // Signature / Rank / Date area, following the original printed form.
+  dotted(72, 1740, 825, 1740, 2);
+  dotted(72, 1840, 825, 1840, 2);
+  text("අත්සන", 850, 1715, "bold 21px 'Noto Sans Sinhala', Arial");
+  text("Signature", 850, 1745, "bold 22px Georgia, serif");
+  text("රෑන්ක්", 850, 1795, "bold 21px 'Noto Sans Sinhala', Arial");
+  text("Rank", 850, 1830, "bold 22px Georgia, serif");
+  text("දිනය", 850, 1880, "bold 21px 'Noto Sans Sinhala', Arial");
+  text("Date", 850, 1915, "bold 22px Georgia, serif");
+  text("H 055901 - 10,000 (2021/03)P", 72, 1990, "bold 18px Georgia, serif");
 }
 async function shareIssueFormImage() {
   const canvas=document.getElementById("issueFormCanvas");
