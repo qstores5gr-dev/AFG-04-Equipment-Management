@@ -1077,23 +1077,6 @@ function renderIssueItems() {
   table.appendChild(body);
   container.appendChild(table);
 
-  const addAnother = document.createElement("button");
-  addAnother.type = "button";
-  addAnother.className = "btn-primary";
-  addAnother.style.width = "100%";
-  addAnother.style.marginTop = "16px";
-  addAnother.textContent = "+ වෙනත් භාණ්ඩයක් නිකුත් කරන්න";
-  addAnother.addEventListener("click", () => {
-    issueSelectedItem = null;
-    document.getElementById("issueItemSearch").value = "";
-    document.getElementById("issueItemId").value = "";
-    document.getElementById("issueQuantity").value = "";
-    document.getElementById("issueItemInfo").classList.add("hidden");
-    document.getElementById("issueItemResults").classList.add("hidden");
-    document.getElementById("issueItemSearch").focus();
-    document.getElementById("issueItemSearch").scrollIntoView({behavior:"smooth", block:"center"});
-  });
-  container.appendChild(addAnother);
 }
 
 
