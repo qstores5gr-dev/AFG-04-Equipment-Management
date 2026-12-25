@@ -1229,43 +1229,31 @@ function buildIssueWhatsAppMessage() {
   const employee = d.employee || {};
   const items = Array.isArray(d.items) ? d.items : [];
   const dateText = d.dateText || new Date().toLocaleDateString("en-GB");
+  const issuedTo = [employee.serviceNumber, employee.rank, employee.name]
+    .filter(value => String(value || "").trim())
+    .join(" ");
   const lines = [
-    "*සියලු සේවා / ALL SERVICES*",
-    "*A.F.G. 4*",
-    "බඩු බාහිර, යන්ත්‍රෝපකරණ, උපකරණ, මෙවලම් යනාදි ලැයිස්තුව",
-    "_List of Stores, Plant, Tools, Instruments, &c._",
+    "*සියලු සේවා A.F.G. 4*",
     "━━━━━━━━━━━━━━━━━━━━",
-    "*වෙතට නිකුත් කළා / Issued to:* " + (employee.name || ""),
-    "*විසින් ඉල්ලූම් කළා / Requisitioned by:*",
-    "*වෙතින්ය / From:* LOGISTIC SECTION - 5GR",
-    "*දිනය / Date:* " + dateText,
+    "වෙතට නිකුත් කළා : " + issuedTo,
+    "විසින් ඉල්ලූම් කළා :",
+    "වෙතින්ය : LOGISTIC SECTION - 5GR",
+    "දිනය : " + dateText,
     "━━━━━━━━━━━━━━━━━━━━",
-    "*භාණ්ඩ විස්තර / Store Details*"
+    "*භාණ්ඩ විස්තරය*",
+    "",
+    "අනු අංකය    හැඳින්වීම    ප්‍රමාණය"
   ];
-  if (items.length) {
-    items.forEach((item, index) => {
-      lines.push(
-        "",
-        "*" + String(index + 1).padStart(2, "0") + " | අනු අංකය / Index (Cat.) No.*",
-        "*හැඳින්වීම / Designation:* " + (item.itemName || ""),
-        "*ප්‍රමාණය / Quantity:* " + String(item.quantity ?? "") + (item.unit ? " " + item.unit : ""),
-        "*සුවිය හෝ මිල / Rate / Price:*"
-      );
-    });
-  }
+  items.forEach((item, index) => {
+    lines.push(
+      String(index + 1).padStart(2, "0") + "             " +
+      (item.itemName || "") + "             " +
+      String(item.quantity ?? "") + (item.unit ? " " + item.unit : "")
+    );
+  });
   lines.push(
-    "",
     "━━━━━━━━━━━━━━━━━━━━",
-    "*ඉල්ලූම් කළ / Requisitioned by*",
-    "*නිලය / Rank:* " + (employee.rank || ""),
-    "*අත්සන / Signature:*",
-    "*දිනය / Date:* " + dateText,
-    "",
-    "*නිකුත් කළ / Issued by*",
-    "*නිලය / Rank:*",
-    "*අත්සන / Signature:*",
-    "*දිනය / Date:*",
-    "━━━━━━━━━━━━━━━━━━━━"
+    "දිනය : " + dateText
   );
   return lines.join("\n");
 }
