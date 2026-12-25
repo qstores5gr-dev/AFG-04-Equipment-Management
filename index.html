@@ -1161,6 +1161,26 @@ async function shareIssueFormImage() {
   } finally { button.disabled=false; }
 }
 
+function openIssuedPersonWhatsApp() {
+  if (!lastGeneratedIssueForm || !lastGeneratedIssueForm.employee) {
+    setStatus("WhatsApp වෙත යොමු කිරීමට නිකුත් කිරීමේ තොරතුරු නොමැත.", "error");
+    return;
+  }
+  const raw = String(lastGeneratedIssueForm.employee.whatsappNumber || "").trim();
+  const digits = raw.replace(/\\D/g, "");
+  if (!((digits.length === 10 && digits.startsWith("07")) ||
+        (digits.length === 11 && digits.startsWith("94")))) {
+    setStatus("මෙම නිකුත් කිරීමේ පත්‍රිකාවේ නිවැරදි WhatsApp අංකයක් නැත. නිකුත් කිරීමට පෙර අංකය යාවත්කාලීන කරන්න.", "error");
+    return;
+  }
+  const phone = digits.startsWith("0") ? "94" + digits.slice(1) : digits;
+  const message = "A.F.G. 04 භාණ්ඩ නිකුත් කිරීමේ පත්‍රිකාව - සේවා අංකය: " +
+    String(lastGeneratedIssueForm.employee.serviceNumber || "");
+  const chatUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+  const chatWindow = window.open(chatUrl, "_blank");
+  if (!chatWindow) window.location.href = chatUrl;
+}
+
 async function submitStockIssue(event) {
   event.preventDefault();
   if (!issueEmployee) {
@@ -1211,8 +1231,8 @@ async function submitStockIssue(event) {
     setStatus("භාණ්ඩ නිකුත් කිරීම සාර්ථකයි. Issue ID: " + result.data.issueId + " | ආපසු භාරදිය යුතු දිනය: " + new Date(result.data.dueDate).toLocaleDateString("si-LK"), "success");
     const shareBtn=document.createElement("button");
     shareBtn.type="button";shareBtn.className="btn-primary";shareBtn.style.marginTop="14px";
-    shareBtn.textContent="📤 Share Form (Image)";
-    shareBtn.addEventListener("click",openShareForm);
+    shareBtn.textContent="🟢 WhatsApp පණිවිඩය Share කරන්න";
+    shareBtn.addEventListener("click",openIssuedPersonWhatsApp);
     document.getElementById("appStatus").appendChild(document.createElement("br"));
     document.getElementById("appStatus").appendChild(shareBtn);
     const dashboard = await callBackend({action:"dashboard", idToken:currentIdToken});
