@@ -1157,7 +1157,6 @@ function drawIssueFormImage() {
   solid(col2,tableTop,col2,tableBottom,3);
   solid(right,tableTop,right,tableBottom,3);
 
-  text("භාණ්ඩ හෝ වර්ග", 165, 850, "bold 21px 'Noto Sans Sinhala', Arial", "center");
   text("Index (or Cat.)", 165, 883, "bold 22px Georgia, serif", "center");
   text("No.", 165, 908, "bold 22px Georgia, serif", "center");
   text("හැඳින්වීම", 540, 850, "bold 22px 'Noto Sans Sinhala', Arial", "center");
@@ -1294,8 +1293,14 @@ async function submitStockIssue(event) {
     shareBtn.type="button";shareBtn.className="btn-primary";shareBtn.style.marginTop="14px";
     shareBtn.textContent="🟢 WhatsApp පණිවිඩය Share කරන්න";
     shareBtn.addEventListener("click",openIssuedPersonWhatsApp);
+    const imageBtn=document.createElement("button");
+    imageBtn.type="button";imageBtn.className="btn-primary";imageBtn.style.marginTop="14px";
+    imageBtn.style.marginLeft="10px";
+    imageBtn.textContent="📄 A.F.G. 04 Form Image බලන්න / Share කරන්න";
+    imageBtn.addEventListener("click",openShareForm);
     document.getElementById("appStatus").appendChild(document.createElement("br"));
     document.getElementById("appStatus").appendChild(shareBtn);
+    document.getElementById("appStatus").appendChild(imageBtn);
     const dashboard = await callBackend({action:"dashboard", idToken:currentIdToken});
     if (dashboard && dashboard.success === true) renderDashboard(dashboard.data || {});
   } catch (error) {
