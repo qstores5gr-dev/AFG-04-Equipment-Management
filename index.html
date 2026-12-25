@@ -705,6 +705,70 @@ function sendOverdueWhatsAppReminder(serviceNumber) {
   setStatus("WhatsApp පණිවිඩය සකස් කළා. WhatsApp තුළ Send බට්න් එක ඔබා යවන්න.", "success");
 }
 
+
+let inventoryItems = [];
+
+function openStockInventory() {
+  document.getElementById("inventoryModal").classList.remove("hidden");
+  loadStockInventory();
+}
+function closeStockInventory() {
+  document.getElementById("inventoryModal").classList.add("hidden");
+}
+function addInventoryItem() {
+  closeStockInventory();
+  openItemForm();
+}
+async function loadStockInventory() {
+  const content = document.getElementById("inventoryContent");
+  const totals = document.getElementById("inventoryTotals");
+  const count = document.getElementById("inventoryCount");
+  content.innerHTML = '<div class="inventory-empty">භාණ්ඩ තොරතුරු ලබාගනිමින්...</div>';
+  count.textContent = "තොරතුරු ලබාගනිමින්...";
+  try {
+    const result = await callBackend({action:"getInventoryOverview", idToken:currentIdToken});
+    if (!result || result.success !== true) throw new Error((result && result.message) || "භාණ්ඩ තොරතුරු ලබාගත නොහැක.");
+    const data = result.data || {};
+    inventoryItems = Array.isArray(data.items) ? data.items : [];
+    const t = data.totals || {};
+    const fmt = value => Number(value || 0).toLocaleString(undefined,{maximumFractionDigits:3});
+    totals.innerHTML =
+      '<div class="inventory-total"><strong>'+fmt(t.itemCount)+'</strong><span>සක්‍රීය භාණ්ඩ වර්ග</span></div>'+
+      '<div class="inventory-total"><strong>'+fmt(t.inStore)+'</strong><span>ගබඩාවේ ඇති මුළු ප්‍රමාණය</span></div>'+
+      '<div class="inventory-total"><strong>'+fmt(t.issuedOut)+'</strong><span>නිකුත් කර ඇති මුළු ප්‍රමාණය</span></div>'+
+      '<div class="inventory-total"><strong>'+fmt(t.overall)+'</strong><span>මුළු භාණ්ඩ ප්‍රමාණය</span></div>';
+    count.textContent = "භාණ්ඩ ලැයිස්තුවේ භාණ්ඩ ගණන: " + inventoryItems.length;
+    renderStockInventory();
+  } catch (error) {
+    totals.innerHTML = "";
+    content.innerHTML = '<div class="inventory-empty">භාණ්ඩ තොරතුරු ලබාගැනීම අසාර්ථකයි: '+escapeInventoryText(error.message)+'</div>';
+    count.textContent = "දත්ත ලබාගැනීම අසාර්ථකයි.";
+  }
+}
+function escapeInventoryText(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, function(c) {
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function renderStockInventory() {
+  const content = document.getElementById("inventoryContent");
+  if (!inventoryItems.length) {
+    content.innerHTML = '<div class="inventory-empty">දැනට සක්‍රීය භාණ්ඩ නොමැත. “අලුත් භාණ්ඩ ඇතුළත් කරන්න” බොත්තමෙන් භාණ්ඩයක් එක් කරන්න.</div>';
+    return;
+  }
+  const fmt = value => Number(value || 0).toLocaleString(undefined,{maximumFractionDigits:3});
+  content.innerHTML = inventoryItems.map(function(item) {
+    return '<article class="inventory-item-card">'+
+      '<div class="inventory-item-title">'+escapeInventoryText(item.itemName)+'</div>'+
+      '<div class="inventory-item-meta">'+escapeInventoryText(item.category || "—")+' · '+escapeInventoryText(item.unit || "")+'</div>'+
+      '<div class="inventory-item-quantities">'+
+        '<div class="inventory-quantity store"><strong>'+fmt(item.currentStock)+'</strong><span>ගබඩාවේ ඇති ප්‍රමාණය</span></div>'+
+        '<div class="inventory-quantity issued"><strong>'+fmt(item.issuedQuantity)+'</strong><span>නිකුත් කර ඇති ප්‍රමාණය</span></div>'+
+        '<div class="inventory-quantity total"><strong>'+fmt(item.totalQuantity)+'</strong><span>මුළු ප්‍රමාණය</span></div>'+
+      '</div></article>';
+  }).join("");
+}
+
 function openItemForm() {
   document.getElementById("itemForm").reset();
   document.getElementById("openingStock").value = "0";
@@ -749,6 +813,7 @@ async function submitNewItem(event) {
     setStatus("භාණ්ඩය සාර්ථකව සුරකින ලදී: " + (result.data.itemName || item.itemName) + " | Item ID: " + (result.data.itemId || ""), "success");
     const dashboard = await callBackend({ action: "dashboard", idToken: currentIdToken });
     if (dashboard && dashboard.success === true) renderDashboard(dashboard.data || {});
+    openStockInventory();
   } catch (error) {
     setStatus("භාණ්ඩය සුරැකීම අසාර්ථකයි: " + error.message, "error");
   } finally {
