@@ -773,7 +773,7 @@ function sendOverdueWhatsAppReminder(serviceNumber) {
     return;
   }
   const itemLines = items.map(item =>
-    "• " + item.itemName + " - " + item.outstandingQuantity + " (භාරදීමට ඉතිරි)"
+    "• " + item.itemName + " - " + item.outstandingQuantity
   ).join("\n");
   const message = "ඔබ විසින් LOGISTIC SECTION 5 GR වෙතින් ලබාගන්නා ලද පහත සඳහන් භාණ්ඩ භාරදීමට ඇති දිනය පසුවී ඇත.\n\n" +
     itemLines + "\n\nඅදාළ භාණ්ඩ භාරදීමට කටයුතු කරන්න.\n\nඋපකරණ පාලන නිලධාරි උපදෙස්";
