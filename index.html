@@ -1479,12 +1479,14 @@ function openReturnedItemsWhatsApp() {
   }
   const quantityText = String(data.quantity) + (data.unit ? " " + data.unit : "");
   const message =
-    "*LOGISTICS SECTION 5GR*\\n\\n" +
-    "LOGISTICS SECTION 5GR වෙතින් ඔබ වෙත නිකුත් කරන ලද පහත සඳහන් භාණ්ඩ නිවැරදිව නැවත භාරගන්නා ලදී.\\n\\n" +
-    "*S/N:* 01\\n" +
-    "*Item:* " + data.itemName + "\\n" +
-    "*Qty:* " + quantityText + "\\n\\n" +
-    "*දිනය:* " + data.dateText;
+    "*LOGISTICS SECTION 5GR*\n" +
+    "━━━━━━━━━━━━━━━━━━━━\n\n" +
+    "LOGISTICS SECTION 5GR වෙතින් ඔබ වෙත නිකුත් කළ භාණ්ඩ පහත පරිදි නිවැරදිව නැවත භාරගන්නා ලදී.\n\n" +
+    "*S/N*   : 01\n" +
+    "*Item*  : " + data.itemName + "\n" +
+    "*Qty*   : " + quantityText + "\n\n" +
+    "━━━━━━━━━━━━━━━━━━━━\n" +
+    "*දිනය*  : " + data.dateText;
   const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
   const chatWindow = window.open(url, "_blank");
   if (!chatWindow) window.location.href = url;
