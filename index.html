@@ -1284,7 +1284,9 @@ function buildIssueWhatsAppMessage() {
   const employee = d.employee || {};
   const items = Array.isArray(d.items) ? d.items : [];
   const dateText = d.dateText || new Date().toLocaleDateString("en-GB");
-  const issuedTo = [employee.serviceNumber, employee.rank, employee.name]
+  const cleanSinhalaText = value => String(value || "").replace(/\uFFFD/g, "");
+  const rankText = cleanSinhalaText(employee.rank).replace(/කෝප්රල්/g, "කෝප්‍රල්");
+  const issuedTo = [employee.serviceNumber, rankText, employee.name]
     .filter(value => String(value || "").trim())
     .join(" ");
   const lines = [
@@ -1297,7 +1299,7 @@ function buildIssueWhatsAppMessage() {
     "━━━━━━━━━━━━━━━━━━━━",
     "*භාණ්ඩ විස්තරය*",
     "",
-    "අනු අංකය    හැඳින්වීම    \u0DB4\u0DCA\u200D\u0DBB\u0DB8\u0DCF\u0DAB\u0DBA"
+    "අනු අංකය    හැඳින්වීම    " + String.fromCodePoint(0x0DB4,0x0DCA,0x200D,0x0DBB,0x0DB8,0x0DCF,0x0DAB,0x0DBA)
   ];
   items.forEach((item, index) => {
     lines.push(
