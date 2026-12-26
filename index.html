@@ -1477,21 +1477,14 @@ function openReturnedItemsWhatsApp() {
     setStatus("මෙම සෙබළාගේ නිවැරදි WhatsApp අංකය Employ Sheet එකේ සුරකින්න.", "error");
     return;
   }
-  const person = [employee.serviceNumber, employee.rank, employee.name].filter(Boolean).join(" ");
   const quantityText = String(data.quantity) + (data.unit ? " " + data.unit : "");
   const message =
-    "සියලු සේවා A.F.G. 4\\n" +
-    "━━━━━━━━━━━━━━━━━━━━\\n" +
-    "*වෙතට නිකුත් කළා :*\\n" +
-    person + "\\n\\n" +
-    "*වෙතින්ය :* LOGISTIC SECTION - 5GR\\n" +
-    "*දිනය :* " + data.dateText + "\\n" +
-    "━━━━━━━━━━━━━━━━━━━━\\n" +
-    "*භාණ්ඩ විස්තරය :* " + data.itemName + "\\n" +
-    "*ප්‍රමාණය :* " + quantityText + "\\n" +
-    "━━━━━━━━━━━━━━━━━━━━\\n" +
-    "ඉහත සඳහන් භාණ්ඩ LOGISTIC SECTION - 5GR වෙත නිවැරදිව භාරගන්නා ලදී.\\n" +
-    "*දිනය :* " + data.dateText;
+    "*LOGISTICS SECTION 5GR*\\n\\n" +
+    "LOGISTICS SECTION 5GR වෙතින් ඔබ වෙත නිකුත් කරන ලද පහත සඳහන් භාණ්ඩ නිවැරදිව නැවත භාරගන්නා ලදී.\\n\\n" +
+    "*S/N:* 01\\n" +
+    "*Item:* " + data.itemName + "\\n" +
+    "*Qty:* " + quantityText + "\\n\\n" +
+    "*දිනය:* " + data.dateText;
   const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
   const chatWindow = window.open(url, "_blank");
   if (!chatWindow) window.location.href = url;
