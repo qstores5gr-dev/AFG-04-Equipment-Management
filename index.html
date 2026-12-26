@@ -1385,14 +1385,8 @@ async function submitStockIssue(event) {
     shareBtn.type="button";shareBtn.className="btn-primary";shareBtn.style.marginTop="14px";
     shareBtn.textContent="🟢 WhatsApp පණිවිඩය Share කරන්න";
     shareBtn.addEventListener("click",openIssuedPersonWhatsApp);
-    const imageBtn=document.createElement("button");
-    imageBtn.type="button";imageBtn.className="btn-primary";imageBtn.style.marginTop="14px";
-    imageBtn.style.marginLeft="10px";
-    imageBtn.textContent="📄 A.F.G. 04 Form Image බලන්න / Share කරන්න";
-    imageBtn.addEventListener("click",openShareForm);
     document.getElementById("appStatus").appendChild(document.createElement("br"));
     document.getElementById("appStatus").appendChild(shareBtn);
-    document.getElementById("appStatus").appendChild(imageBtn);
     const dashboard = await callBackend({action:"dashboard", idToken:currentIdToken});
     if (dashboard && dashboard.success === true) renderDashboard(dashboard.data || {});
   } catch (error) {
