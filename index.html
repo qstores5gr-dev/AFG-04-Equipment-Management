@@ -1463,6 +1463,41 @@ function selectReturnItem(item, button) {
   const qty = document.getElementById("returnQuantity"); qty.max = item.outstandingQuantity; qty.value = item.outstandingQuantity;
   document.getElementById("returnForm").classList.remove("hidden");
 }
+let lastGeneratedReturnWhatsApp = null;
+
+function openReturnedItemsWhatsApp() {
+  if (!lastGeneratedReturnWhatsApp || !lastGeneratedReturnWhatsApp.employee) {
+    setStatus("WhatsApp වෙත යොමු කිරීමට නැවත භාරගැනීමේ තොරතුරු නොමැත.", "error");
+    return;
+  }
+  const data = lastGeneratedReturnWhatsApp;
+  const employee = data.employee;
+  const phone = normalizeSriLankanWhatsApp(employee.whatsappNumber || "");
+  if (!phone) {
+    setStatus("මෙම සෙබළාගේ නිවැරදි WhatsApp අංකය Employ Sheet එකේ සුරකින්න.", "error");
+    return;
+  }
+  const person = [employee.serviceNumber, employee.rank, employee.name].filter(Boolean).join(" ");
+  const quantityText = String(data.quantity) + (data.unit ? " " + data.unit : "");
+  const message =
+    "සියලු සේවා A.F.G. 4\\n" +
+    "━━━━━━━━━━━━━━━━━━━━\\n" +
+    "වෙතට නිකුත් කළා : " + person + "\\n" +
+    "විසින් ඉල්ලූම් කළා :\\n" +
+    "වෙතින්ය : LOGISTIC SECTION - 5GR\\n" +
+    "දිනය : " + data.dateText + "\\n" +
+    "━━━━━━━━━━━━━━━━━━━━\\n" +
+    "භාණ්ඩ විස්තරය\\n\\n" +
+    "S/N           ITEM                  QTY\\n" +
+    "01             " + data.itemName + "             " + quantityText + "\\n" +
+    "━━━━━━━━━━━━━━━━━━━━\\n" +
+    "ඉහත සඳහන් භාණ්ඩ LOGISTIC SECTION - 5GR වෙත නිවැරදිව භාරගන්නා ලදී\\n" +
+    "දිනය : " + data.dateText;
+  const url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+  const chatWindow = window.open(url, "_blank");
+  if (!chatWindow) window.location.href = url;
+}
+
 async function submitStockReturn(event) {
   event.preventDefault();
   if (!returnEmployee || !selectedReturnItem) { setStatus("සෙබළා සහ භාණ්ඩය තෝරන්න.", "error"); return; }
@@ -1473,9 +1508,27 @@ async function submitStockReturn(event) {
     const returnEntry = {serviceNumber:returnEmployee.serviceNumber,issueItemId:selectedReturnItem.issueItemId,quantity,condition:document.getElementById("returnCondition").value,notes:document.getElementById("returnNotes").value.trim()};
     const result = await callBackend({action:"createStockReturn",idToken:currentIdToken,returnEntry});
     if (!result || result.success !== true) throw new Error((result && result.message) || "භාරගැනීම සුරැකීමට නොහැකි විය.");
+    const savedCondition = returnEntry.condition;
+    lastGeneratedReturnWhatsApp = savedCondition === "Lost" ? null : {
+      employee: {...returnEmployee},
+      itemName: result.data.itemName || selectedReturnItem.itemName,
+      quantity,
+      unit: selectedReturnItem.unit || "",
+      dateText: new Date().toLocaleDateString("en-GB")
+    };
     closeReturnForm();
     const stockMsg = Number(result.data.stockAdded) > 0 ? " | Stock එකට එකතු කළා: " + result.data.stockAdded : " | භාවිත කළ හැකි Stock එකට එකතු කළේ නැහැ";
     setStatus("නැවත භාරගැනීම සාර්ථකයි. Return ID: " + result.data.returnId + " | " + result.data.itemName + " | " + result.data.condition + stockMsg, "success");
+    if (lastGeneratedReturnWhatsApp) {
+      const shareBtn = document.createElement("button");
+      shareBtn.type = "button";
+      shareBtn.className = "btn-primary";
+      shareBtn.style.marginTop = "14px";
+      shareBtn.textContent = "🟢 නැවත භාරගැනීමේ WhatsApp පණිවිඩය Share කරන්න";
+      shareBtn.addEventListener("click", openReturnedItemsWhatsApp);
+      document.getElementById("appStatus").appendChild(document.createElement("br"));
+      document.getElementById("appStatus").appendChild(shareBtn);
+    }
     const dashboard = await callBackend({action:"dashboard",idToken:currentIdToken});
     if (dashboard && dashboard.success === true) renderDashboard(dashboard.data || {});
   } catch (error) { setStatus("නැවත භාරගැනීම අසාර්ථකයි: " + error.message, "error"); }
