@@ -1284,8 +1284,8 @@ function buildIssueWhatsAppMessage() {
   const employee = d.employee || {};
   const items = Array.isArray(d.items) ? d.items : [];
   const dateText = d.dateText || new Date().toLocaleDateString("en-GB");
-  const cleanSinhalaText = value => String(value || "").replace(/\uFFFD/g, "");
-  const rankText = cleanSinhalaText(employee.rank).replace(/කෝප්රල්/g, "කෝප්‍රල්");
+  // Preserve the original Unicode text exactly; do not strip or alter Sinhala characters.
+  const rankText = String(employee.rank || "").normalize("NFC").replace(/කෝප්රල්/g, "කෝප්‍රල්");
   const issuedTo = [employee.serviceNumber, rankText, employee.name]
     .filter(value => String(value || "").trim())
     .join(" ");
@@ -1330,7 +1330,8 @@ function openIssuedPersonWhatsApp() {
     return;
   }
   const message = buildIssueWhatsAppMessage();
-  const chatUrl = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+  // Open the WhatsApp Web send endpoint directly to avoid wa.me app-protocol handoff.
+  const chatUrl = "https://web.whatsapp.com/send?phone=" + phone + "&text=" + encodeURIComponent(message);
   const chatWindow = window.open(chatUrl, "_blank");
   if (!chatWindow) window.location.href = chatUrl;
 }
